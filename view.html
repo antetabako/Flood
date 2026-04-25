@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktivna Karta Poplava</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0;
+            background: white;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.95em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 15px;
+        }
+
+        .maps-section {
+            margin-bottom: 20px;
+        }
+
+        .map-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .map-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .map-header h2 {
+            font-size: 1.3em;
+            margin: 0;
+        }
+
+        .map-link-button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin: 10px 0;
+            border: none;
+            cursor: pointer;
+        }
+
+        .map-link-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .map-link-button:active {
+            transform: translateY(0);
+        }
+
+        .map-link-button.primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .map-link-button.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .map-description {
+            padding: 15px;
+            background: #f9f9f9;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .map-description h3 {
+            color: #1e3c72;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .map-description ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .map-description li {
+            margin-bottom: 5px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e0f2f7 0%, #f0e8f7 100%);
+            border-left: 5px solid #2a5298;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-box p {
+            color: #333;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .quick-link {
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .quick-link:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .quick-link a {
+            text-decoration: none;
+            color: #1e3c72;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .legend-section {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .legend-section h3 {
+            color: #1e3c72;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #fafafa;
+            border-radius: 6px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            border: 2px solid #333;
+            flex-shrink: 0;
+        }
+
+        .legend-text {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .risk-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .risk-item {
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #333;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        .risk-critical {
+            background: #d32f2f;
+            border-left-color: #b71c1c;
+        }
+
+        .risk-high {
+            background: #f57c00;
+            border-left-color: #e65100;
+        }
+
+        .risk-moderate {
+            background: #fbc02d;
+            border-left-color: #f57f17;
+            color: #333;
+        }
+
+        .risk-low {
+            background: #689f38;
+            border-left-color: #558b2f;
+        }
+
+        footer {
+            background: #f5f5f5;
+            padding: 15px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+            font-size: 0.85em;
+            margin-top: 20px;
+        }
+
+        .icon {
+            font-size: 1.5em;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .quick-links {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗺️ Interaktivne Karte Poplava</h1>
+            <p>Севerna Njemačka - Hannover kao referentna točka (55m)</p>
+        </header>
+
+        <div class="content">
+            <!-- Info Box -->
+            <div class="info-box">
+                <h3>📍 Što Vidim Na Kartama?</h3>
+                <p>
+                    Interaktivne mape pokazuju koja bi područja bila pod vodom ako se voda podigne
+                    do nadmorske visine Hannovera <strong>(55 metara)</strong>. Možeš zumirati, klizati,
+                    te kliknuti na markere za detaljne informacije o gradovima i rizicima.
+                </p>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="quick-links">
+                <div class="quick-link">
+                    <a href="interactive_flood_map.html" target="_blank">
+                        <i class="fas fa-map icon"></i><br>
+                        Detaljne Zone
+                    </a>
+                </div>
+                <div class="quick-link">
+                    <a href="heatmap_flood.html" target="_blank">
+                        <i class="fas fa-fire icon"></i><br>
+                        Heatmap Rizika
+                    </a>
+                </div>
+            </div>
+
+            <!-- Main Maps Section -->
+            <div class="maps-section">
+                <!-- Interactive Flood Map -->
+                <div class="map-card">
+                    <div class="map-header">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <h2>Detaljne Zone Poplave</h2>
+                    </div>
+                    <a href="interactive_flood_map.html" target="_blank" class="map-link-button primary">
+                        <i class="fas fa-arrow-up-right-from-square"></i> Otvori Detaljnu Mapu
+                    </a>
+                    <div class="map-description">
+                        <h3>Što uključuje:</h3>
+                        <ul>
+                            <li><i class="fas fa-polygon"></i> Poplavljena područja kao poligoni s bojama prema riziku</li>
+                            <li><i class="fas fa-circle"></i> Krugovi proporcionalnog polumjera (veći = više vode)</li>
+                            <li><i class="fas fa-map-pin"></i> Svi veći gradovi označeni s markerima</li>
+                            <li><i class="fas fa-star"></i> Hannover kao referentna točka (žuta zvijezda)</li>
+                            <li><i class="fas fa-layer-group"></i> Layer control - uključi/isključi elemente</li>
+                            <li><i class="fas fa-expand"></i> Fullscreen mode i mjerač udaljenosti</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Heatmap -->
+                <div class="map-card">
+                    <div class="map-header">
+                        <i class="fas fa-fire"></i>
+                        <h2>Heatmap Rizika Poplave</h2>
+                    </div>
+                    <a href="heatmap_flood.html" target="_blank" class="map-link-button secondary">
+                        <i class="fas fa-arrow-up-right-from-square"></i> Otvori Heatmap
+                    </a>
+                    <div class="map-description">
+                        <h3>Što uključuje:</h3>
+                        <ul>
+                            <li><i class="fas fa-thermometer-full"></i> Toplinsku mapu intenziteta rizika (od plave do crvene)</li>
+                            <li><i class="fas fa-gradient"></i> Glatki prijelazi između zona rizika</li>
+                            <li><i class="fas fa-city"></i> Markeri za sve veće gradove</li>
+                            <li><i class="fas fa-search"></i> Lakše vidljiva procjena rizika po području</li>
+                            <li><i class="fas fa-mobile-alt"></i> Optimizirano za mobilne uređaje</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend-section">
+                <h3>🎯 Legenda Karti</h3>
+
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #B71C1C;"></div>
+                    <div class="legend-text"><strong>Tamno crvena</strong> - Kritična područja (+40m+)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #E65100;"></div>
+                    <div class="legend-text"><strong>Narančasta</strong> - Visok rizik (30-40m)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #F57C00;"></div>
+                    <div class="legend-text"><strong>Svijetla narančasta</strong> - Umjeren rizik (20-30m)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #689F38;"></div>
+                    <div class="legend-text"><strong>Zelena</strong> - Nizak rizik (&lt;20m)</div>
+                </div>
+
+                <hr style="margin: 12px 0; border: none; border-top: 1px solid #ddd;">
+
+                <div class="legend-item">
+                    <div class="legend-color" style="background: white; border-color: #d32f2f;"><i class="fas fa-star" style="color: red;"></i></div>
+                    <div class="legend-text"><strong>Crvena zvijezda</strong> - Hannover (referentna točka)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffcccc;"><i class="fas fa-exclamation" style="color: red;"></i></div>
+                    <div class="legend-text"><strong>Crveni marker</strong> - Grad koji će biti poplavljen</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ccffcc;"><i class="fas fa-check" style="color: green;"></i></div>
+                    <div class="legend-text"><strong>Zeleni marker</strong> - Siguran grad</div>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 12px;">⚠️ Stupnjevi Rizika Po Državama</h3>
+                <div class="risk-grid">
+                    <div class="risk-item risk-critical">
+                        <strong>🔴 KRITIČNO (&gt;40m):</strong> Irska, Danska, Engleska
+                    </div>
+                    <div class="risk-item risk-high">
+                        <strong>🟠 VISOKO (30-40m):</strong> Francuska, Njemačka
+                    </div>
+                    <div class="risk-item risk-moderate">
+                        <strong>🟡 UMJERENO (20-30m):</strong> Belgija, Holandija
+                    </div>
+                    <div class="risk-item risk-low">
+                        <strong>🟢 NISKO (&lt;20m):</strong> Minimalna opasnost
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="info-box" style="background: linear-gradient(135deg, #fff9e6 0%, #f0e8f7 100%); border-left-color: #f57c00;">
+                <h3>📱 Kako Koristiti Karte Na Mobitelu?</h3>
+                <p>
+                    <strong>Na detaljnoj karti:</strong><br>
+                    • Dva prsta za zumiranje (ili + gumb)<br>
+                    • Klizi za pomicanje<br>
+                    • Klikni na markere za info o gradovima<br>
+                    • Klikni na zone za detalje poplave<br>
+                    <br>
+                    <strong>Na heatmapi:</strong><br>
+                    • Boje pokazuju intenzitet rizika<br>
+                    • Toplije boje = veći rizik<br>
+                    • Klikni na markere za status gradova
+                </p>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>Interaktivne Karte Poplava</strong> | Severna Njemačka</p>
+            <p>Tehnologija: Folium, Leaflet, OpenStreetMap</p>
+            <p>Generirano: 2026-04-25</p>
+        </footer>
+    </div>
+</body>
+</html>

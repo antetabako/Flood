@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_6b477a6f7f33ae7b0147da24e1660dbd {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    <script src="https://cdn.jsdelivr.net/gh/python-visualization/folium@main/folium/templates/leaflet_heat.min.js"></script>
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_6b477a6f7f33ae7b0147da24e1660dbd" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_6b477a6f7f33ae7b0147da24e1660dbd = L.map(
+                "map_6b477a6f7f33ae7b0147da24e1660dbd",
+                {
+                    center: [52.3759, 9.7315],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 6,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_ff5915ad5a9df7d3e495a3cdcf3b6bf9 = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 20,
+  "maxNativeZoom": 20,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "subdomains": "abcd",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_ff5915ad5a9df7d3e495a3cdcf3b6bf9.addTo(map_6b477a6f7f33ae7b0147da24e1660dbd);
+        
+    
+            var heat_map_e31bf963a56a7948997a1a38e40d2173 = L.heatLayer(
+                [[51.5, 3.0, 1.0], [52.0, 3.5, 1.0], [53.0, 5.0, 1.0], [53.5, 7.5, 1.0], [52.5, 8.0, 1.0], [51.0, 6.0, 1.0], [49.5, 2.5, 0.9], [50.0, 2.5, 0.9], [51.5, 6.5, 0.9], [51.0, 5.5, 0.9], [50.5, 4.5, 0.9], [49.0, 0.0, 0.8], [50.0, 2.0, 0.8], [51.0, 2.0, 0.8], [50.5, 1.0, 0.8], [51.0, 5.0, 0.86], [54.5, 8.0, 0.86], [55.0, 15.0, 0.86], [53.0, 16.0, 0.86], [52.0, 14.0, 0.86], [54.5, 8.0, 1.0], [57.5, 15.0, 1.0], [57.0, 12.0, 1.0], [55.0, 9.0, 1.0], [50.0, -4.0, 0.9], [53.0, -2.0, 0.9], [55.0, 0.5, 0.9], [52.0, -1.0, 0.9], [51.0, -10.0, 1.0], [55.0, -6.0, 1.0], [54.0, -5.5, 1.0], [52.0, -7.0, 1.0], [53.55, 10.0, 0.9], [53.07, 8.8, 1.0], [52.52, 13.4, 0.4], [52.37, 4.9, 1.0], [51.93, 4.47, 1.0], [51.22, 4.4, 1.0], [48.85, 2.35, 0.4], [55.68, 12.57, 1.0], [51.5, -0.13, 1.0], [53.33, -6.26, 0.9]],
+                {
+  "minOpacity": 0.5,
+  "maxZoom": 1,
+  "radius": 40,
+  "blur": 15,
+}
+            );
+        
+    
+            heat_map_e31bf963a56a7948997a1a38e40d2173.addTo(map_6b477a6f7f33ae7b0147da24e1660dbd);
+        
+    
+            var feature_group_c593689a7b711c4df95d5983e38f3197 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var marker_d1e11406f4973a8a4927d47c445a8f06 = L.marker(
+                [52.3759, 9.7315],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_41825352d2a1d7a1b0725b4a1cbde55c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "star",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_44d5f32b90c80181cb29ae9c0002c277 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_0435ff71af534d9a4c691fc138468aec = $(`<div id="html_0435ff71af534d9a4c691fc138468aec" style="width: 100.0%; height: 100.0%;">Hannover - Porast vode: +0m</div>`)[0];
+                popup_44d5f32b90c80181cb29ae9c0002c277.setContent(html_0435ff71af534d9a4c691fc138468aec);
+            
+        
+
+        marker_d1e11406f4973a8a4927d47c445a8f06.bindPopup(popup_44d5f32b90c80181cb29ae9c0002c277)
+        ;
+
+        
+    
+    
+                marker_d1e11406f4973a8a4927d47c445a8f06.setIcon(icon_41825352d2a1d7a1b0725b4a1cbde55c);
+            
+    
+            var marker_e97a08edfc3e69d44e53f8c22262ca74 = L.marker(
+                [53.55, 10.0],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_068dd96c676228f3d66c5812c01830a3 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_e5a2bc124e76c74eafc5c35fbbf99adc = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_54a7719836036f1b3f6c079b5e8cbf32 = $(`<div id="html_54a7719836036f1b3f6c079b5e8cbf32" style="width: 100.0%; height: 100.0%;">Hamburg - Porast vode: +45m</div>`)[0];
+                popup_e5a2bc124e76c74eafc5c35fbbf99adc.setContent(html_54a7719836036f1b3f6c079b5e8cbf32);
+            
+        
+
+        marker_e97a08edfc3e69d44e53f8c22262ca74.bindPopup(popup_e5a2bc124e76c74eafc5c35fbbf99adc)
+        ;
+
+        
+    
+    
+                marker_e97a08edfc3e69d44e53f8c22262ca74.setIcon(icon_068dd96c676228f3d66c5812c01830a3);
+            
+    
+            var marker_2481246c6669ccac348d86f8977f3039 = L.marker(
+                [53.07, 8.8],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_3b6f7d69f5f76d3c5e28600600614164 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_ec3a8e9b05c765a8c9ac0b7fa03a9c55 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_1b3ba5301af65a1febe1cd7c1446851e = $(`<div id="html_1b3ba5301af65a1febe1cd7c1446851e" style="width: 100.0%; height: 100.0%;">Bremen - Porast vode: +50m</div>`)[0];
+                popup_ec3a8e9b05c765a8c9ac0b7fa03a9c55.setContent(html_1b3ba5301af65a1febe1cd7c1446851e);
+            
+        
+
+        marker_2481246c6669ccac348d86f8977f3039.bindPopup(popup_ec3a8e9b05c765a8c9ac0b7fa03a9c55)
+        ;
+
+        
+    
+    
+                marker_2481246c6669ccac348d86f8977f3039.setIcon(icon_3b6f7d69f5f76d3c5e28600600614164);
+            
+    
+            var marker_822c615a3baf7914e48e152bfe253cca = L.marker(
+                [52.52, 13.4],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_076df98c078b3226a005158b0fc66547 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_08d1a9addf82c3c187143608f13acbe2 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_e5d24dfecac57452967f181773ec5685 = $(`<div id="html_e5d24dfecac57452967f181773ec5685" style="width: 100.0%; height: 100.0%;">Berlin - Porast vode: +20m</div>`)[0];
+                popup_08d1a9addf82c3c187143608f13acbe2.setContent(html_e5d24dfecac57452967f181773ec5685);
+            
+        
+
+        marker_822c615a3baf7914e48e152bfe253cca.bindPopup(popup_08d1a9addf82c3c187143608f13acbe2)
+        ;
+
+        
+    
+    
+                marker_822c615a3baf7914e48e152bfe253cca.setIcon(icon_076df98c078b3226a005158b0fc66547);
+            
+    
+            var marker_38e27499b79db34a447fadc956a674b1 = L.marker(
+                [52.37, 4.9],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_5d7427fc87712051e3122afce2df65c0 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_6198228a2841db90b2564630def84b7e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_98380e1d50ed6dcc56d2dc0160f28619 = $(`<div id="html_98380e1d50ed6dcc56d2dc0160f28619" style="width: 100.0%; height: 100.0%;">Amsterdam - Porast vode: +53m</div>`)[0];
+                popup_6198228a2841db90b2564630def84b7e.setContent(html_98380e1d50ed6dcc56d2dc0160f28619);
+            
+        
+
+        marker_38e27499b79db34a447fadc956a674b1.bindPopup(popup_6198228a2841db90b2564630def84b7e)
+        ;
+
+        
+    
+    
+                marker_38e27499b79db34a447fadc956a674b1.setIcon(icon_5d7427fc87712051e3122afce2df65c0);
+            
+    
+            var marker_7aa4a06b018a9d88cd6cb1e58ddeeb98 = L.marker(
+                [51.93, 4.47],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_47ffd92bd263316f3087f9537c9d75eb = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_cc3218b9686d85a88c72fff7c5748d1e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_b4ec9ce80c6c894fbe79e9b21917dbe4 = $(`<div id="html_b4ec9ce80c6c894fbe79e9b21917dbe4" style="width: 100.0%; height: 100.0%;">Rotterdam - Porast vode: +53m</div>`)[0];
+                popup_cc3218b9686d85a88c72fff7c5748d1e.setContent(html_b4ec9ce80c6c894fbe79e9b21917dbe4);
+            
+        
+
+        marker_7aa4a06b018a9d88cd6cb1e58ddeeb98.bindPopup(popup_cc3218b9686d85a88c72fff7c5748d1e)
+        ;
+
+        
+    
+    
+                marker_7aa4a06b018a9d88cd6cb1e58ddeeb98.setIcon(icon_47ffd92bd263316f3087f9537c9d75eb);
+            
+    
+            var marker_b870e031cd3a17beb9e78a397a5f6419 = L.marker(
+                [51.22, 4.4],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_7cc81978e08138ae51fb428e1d45c7fb = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_001f3bedc89aba94effbf305bb729a46 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_de6ad23be6b56b351525efe896420bd7 = $(`<div id="html_de6ad23be6b56b351525efe896420bd7" style="width: 100.0%; height: 100.0%;">Antwerp - Porast vode: +52m</div>`)[0];
+                popup_001f3bedc89aba94effbf305bb729a46.setContent(html_de6ad23be6b56b351525efe896420bd7);
+            
+        
+
+        marker_b870e031cd3a17beb9e78a397a5f6419.bindPopup(popup_001f3bedc89aba94effbf305bb729a46)
+        ;
+
+        
+    
+    
+                marker_b870e031cd3a17beb9e78a397a5f6419.setIcon(icon_7cc81978e08138ae51fb428e1d45c7fb);
+            
+    
+            var marker_947dd30c0ae4db2182190227d92771fe = L.marker(
+                [50.85, 4.35],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_cf0f5880f736cf332bd5e242986b96ae = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "check",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_c570bf33c1f0a0c3d001e8580b94e3fb = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_fd908a309bc7cc2f9221161210e3f990 = $(`<div id="html_fd908a309bc7cc2f9221161210e3f990" style="width: 100.0%; height: 100.0%;">Brussels - Porast vode: +-10m</div>`)[0];
+                popup_c570bf33c1f0a0c3d001e8580b94e3fb.setContent(html_fd908a309bc7cc2f9221161210e3f990);
+            
+        
+
+        marker_947dd30c0ae4db2182190227d92771fe.bindPopup(popup_c570bf33c1f0a0c3d001e8580b94e3fb)
+        ;
+
+        
+    
+    
+                marker_947dd30c0ae4db2182190227d92771fe.setIcon(icon_cf0f5880f736cf332bd5e242986b96ae);
+            
+    
+            var marker_b57ccf7dea76d568e54bfb485f332ef3 = L.marker(
+                [48.85, 2.35],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_a69f088059cd568ebb7f28f26111e2ff = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_12f56cea73b9c13e225913254daae3c3 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_b8f4a92c4063511b8b45a4a83d3061be = $(`<div id="html_b8f4a92c4063511b8b45a4a83d3061be" style="width: 100.0%; height: 100.0%;">Paris - Porast vode: +20m</div>`)[0];
+                popup_12f56cea73b9c13e225913254daae3c3.setContent(html_b8f4a92c4063511b8b45a4a83d3061be);
+            
+        
+
+        marker_b57ccf7dea76d568e54bfb485f332ef3.bindPopup(popup_12f56cea73b9c13e225913254daae3c3)
+        ;
+
+        
+    
+    
+                marker_b57ccf7dea76d568e54bfb485f332ef3.setIcon(icon_a69f088059cd568ebb7f28f26111e2ff);
+            
+    
+            var marker_067b220348ada5345ca9ec554ed96621 = L.marker(
+                [55.68, 12.57],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_8f1126b3ca2215a8366bc3ab65cb118c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_beb23dbdc89be5be92a77c339afea347 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_00b762b02dee58f9781f298e4dbc4fa9 = $(`<div id="html_00b762b02dee58f9781f298e4dbc4fa9" style="width: 100.0%; height: 100.0%;">Copenhagen - Porast vode: +50m</div>`)[0];
+                popup_beb23dbdc89be5be92a77c339afea347.setContent(html_00b762b02dee58f9781f298e4dbc4fa9);
+            
+        
+
+        marker_067b220348ada5345ca9ec554ed96621.bindPopup(popup_beb23dbdc89be5be92a77c339afea347)
+        ;
+
+        
+    
+    
+                marker_067b220348ada5345ca9ec554ed96621.setIcon(icon_8f1126b3ca2215a8366bc3ab65cb118c);
+            
+    
+            var marker_5a936eb82071bc1fb422dda8d41c9f7a = L.marker(
+                [51.5, -0.13],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_b6d714154c5c456645b5bfd291c2bc17 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_a1d0ab15d472a83d576244482301cdef = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_1cabca5f7db63ef5fc8d4bad3d644cef = $(`<div id="html_1cabca5f7db63ef5fc8d4bad3d644cef" style="width: 100.0%; height: 100.0%;">London - Porast vode: +50m</div>`)[0];
+                popup_a1d0ab15d472a83d576244482301cdef.setContent(html_1cabca5f7db63ef5fc8d4bad3d644cef);
+            
+        
+
+        marker_5a936eb82071bc1fb422dda8d41c9f7a.bindPopup(popup_a1d0ab15d472a83d576244482301cdef)
+        ;
+
+        
+    
+    
+                marker_5a936eb82071bc1fb422dda8d41c9f7a.setIcon(icon_b6d714154c5c456645b5bfd291c2bc17);
+            
+    
+            var marker_8c19ba46f5be110fad5c772c76758bd8 = L.marker(
+                [53.33, -6.26],
+                {
+}
+            ).addTo(feature_group_c593689a7b711c4df95d5983e38f3197);
+        
+    
+            var icon_be34ea74b846f0cda0305613ca459d95 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_ea96be5902f88c859c03ee7db51691ea = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8aff35ed9cff9be3266ecf0685b9f9bc = $(`<div id="html_8aff35ed9cff9be3266ecf0685b9f9bc" style="width: 100.0%; height: 100.0%;">Dublin - Porast vode: +45m</div>`)[0];
+                popup_ea96be5902f88c859c03ee7db51691ea.setContent(html_8aff35ed9cff9be3266ecf0685b9f9bc);
+            
+        
+
+        marker_8c19ba46f5be110fad5c772c76758bd8.bindPopup(popup_ea96be5902f88c859c03ee7db51691ea)
+        ;
+
+        
+    
+    
+                marker_8c19ba46f5be110fad5c772c76758bd8.setIcon(icon_be34ea74b846f0cda0305613ca459d95);
+            
+    
+            feature_group_c593689a7b711c4df95d5983e38f3197.addTo(map_6b477a6f7f33ae7b0147da24e1660dbd);
+        
+    
+            var layer_control_729c24a5fc0d19608b3f423b5cc08bfa_layers = {
+                base_layers : {
+                    "cartodbpositron" : tile_layer_ff5915ad5a9df7d3e495a3cdcf3b6bf9,
+                },
+                overlays :  {
+                    "Heatmap Rizika" : heat_map_e31bf963a56a7948997a1a38e40d2173,
+                    "\ud83c\udfd9\ufe0f Gradovi" : feature_group_c593689a7b711c4df95d5983e38f3197,
+                },
+            };
+            let layer_control_729c24a5fc0d19608b3f423b5cc08bfa = L.control.layers(
+                layer_control_729c24a5fc0d19608b3f423b5cc08bfa_layers.base_layers,
+                layer_control_729c24a5fc0d19608b3f423b5cc08bfa_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": true,
+  "autoZIndex": true,
+}
+            ).addTo(map_6b477a6f7f33ae7b0147da24e1660dbd);
+
+        
+</script>
+</html>

@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_25bc0bbac857d761fb78213ed283669e {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@3.0.0/Control.FullScreen.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@3.0.0/Control.FullScreen.css"/>
+    <script src="https://cdn.jsdelivr.net/gh/ljagis/leaflet-measure@2.1.7/dist/leaflet-measure.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ljagis/leaflet-measure@2.1.7/dist/leaflet-measure.min.css"/>
+</head>
+<body>
+    
+    
+    <div style="position: fixed;
+                bottom: 50px; left: 50px; width: 350px; height: auto;
+                background-color: white; border:2px solid grey; z-index:9999;
+                font-size:14px; padding: 15px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.2);">
+
+        <h4 style="margin-top: 0; margin-bottom: 10px;">🌊 LEGENDA POPLAVE</h4>
+
+        <p><b>Hannover (referentna točka): 55m</b></p>
+
+        <p style="margin-bottom: 5px;"><b>Stupnjevi rizika:</b></p>
+        <div style="background: #B71C1C; color: white; padding: 5px; margin: 3px 0; border-radius: 3px;">
+            🔴 <b>Kritično (>40m)</b> - Irska, Danska, Engleska
+        </div>
+        <div style="background: #E65100; color: white; padding: 5px; margin: 3px 0; border-radius: 3px;">
+            🟠 <b>Visoko (30-40m)</b> - Francuska, Njemačka
+        </div>
+        <div style="background: #F57C00; color: white; padding: 5px; margin: 3px 0; border-radius: 3px;">
+            🟡 <b>Umjereno (20-30m)</b> - Belgija, Holandija
+        </div>
+
+        <p style="margin-top: 10px; margin-bottom: 5px;"><b>Markeri:</b></p>
+        <p style="margin: 5px 0;">⭐ <b>Crvena zvijezda</b> = Hannover (referenca)</p>
+        <p style="margin: 5px 0;">🔴 <b>Crveni marker</b> = Grad koji će biti poplavljen</p>
+        <p style="margin: 5px 0;">🟢 <b>Zeleni marker</b> = Siguran grad</p>
+
+        <p style="margin-top: 10px; font-size: 12px; color: #666;">
+            Krugovi = Zone poplave s polumjerom proporcionalno visini vode
+        </p>
+    </div>
+    
+    
+            <div class="folium-map" id="map_25bc0bbac857d761fb78213ed283669e" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_25bc0bbac857d761fb78213ed283669e = L.map(
+                "map_25bc0bbac857d761fb78213ed283669e",
+                {
+                    center: [52.3759, 9.7315],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 6,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_aa77327209f091d5c5b1d507cf346c98 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_aa77327209f091d5c5b1d507cf346c98.addTo(map_25bc0bbac857d761fb78213ed283669e);
+        
+    
+            var tile_layer_254d516024e6a5a7d382134cad2d9645 = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 20,
+  "maxNativeZoom": 20,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "subdomains": "abcd",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_254d516024e6a5a7d382134cad2d9645.addTo(map_25bc0bbac857d761fb78213ed283669e);
+        
+    
+            var tile_layer_97ef63092b9d921d7ec8d5c19b6cc967 = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 20,
+  "maxNativeZoom": 20,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "subdomains": "abcd",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_97ef63092b9d921d7ec8d5c19b6cc967.addTo(map_25bc0bbac857d761fb78213ed283669e);
+        
+    
+            var feature_group_b472ee4d36d1fdfb1c09c856d2884417 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var polygon_ff36aceb692c9bd21b1cb9541b06ab9c = L.polygon(
+                [[51.5, 3.0], [52.0, 3.5], [53.0, 5.0], [53.5, 7.5], [52.5, 8.0], [51.0, 6.0]],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_d6e27e4ef600103e86e132acaf166b05 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_1cc73f588a24f70181b0e1bbfa60a5a2 = $(`<div id="html_1cc73f588a24f70181b0e1bbfa60a5a2" style="width: 100.0%; height: 100.0%;">         <b>Netherlands</b><br>         Porast vode: <b>+55m</b><br>         Nadmorska v.: 0m<br>         Stupanj rizika: <b>Visoko</b>         </div>`)[0];
+                popup_d6e27e4ef600103e86e132acaf166b05.setContent(html_1cc73f588a24f70181b0e1bbfa60a5a2);
+            
+        
+
+        polygon_ff36aceb692c9bd21b1cb9541b06ab9c.bindPopup(popup_d6e27e4ef600103e86e132acaf166b05)
+        ;
+
+        
+    
+    
+            polygon_ff36aceb692c9bd21b1cb9541b06ab9c.bindTooltip(
+                `<div>
+                     Netherlands: +55m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_8c9aa1cb5f25a3d2aad296f1f035377b = L.circle(
+                [52.25, 5.5],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.3, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 55000, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_5e00680388464e323d9ffdd320aee225 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8e08268701dd6e8a2d38652d3ae205ce = $(`<div id="html_8e08268701dd6e8a2d38652d3ae205ce" style="width: 100.0%; height: 100.0%;">Netherlands: +55m porasta vode</div>`)[0];
+                popup_5e00680388464e323d9ffdd320aee225.setContent(html_8e08268701dd6e8a2d38652d3ae205ce);
+            
+        
+
+        circle_8c9aa1cb5f25a3d2aad296f1f035377b.bindPopup(popup_5e00680388464e323d9ffdd320aee225)
+        ;
+
+        
+    
+    
+            var polygon_7d2bae7819bcb4871fa1138f5ed7ee47 = L.polygon(
+                [[49.5, 2.5], [50.0, 2.5], [51.5, 6.5], [51.0, 5.5], [50.5, 4.5]],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_d213c7b225f3dfe6b43c443f4be6d489 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_b5192868301363286fb2581b57c0972d = $(`<div id="html_b5192868301363286fb2581b57c0972d" style="width: 100.0%; height: 100.0%;">         <b>Belgium</b><br>         Porast vode: <b>+45m</b><br>         Nadmorska v.: 10m<br>         Stupanj rizika: <b>Umjereno</b>         </div>`)[0];
+                popup_d213c7b225f3dfe6b43c443f4be6d489.setContent(html_b5192868301363286fb2581b57c0972d);
+            
+        
+
+        polygon_7d2bae7819bcb4871fa1138f5ed7ee47.bindPopup(popup_d213c7b225f3dfe6b43c443f4be6d489)
+        ;
+
+        
+    
+    
+            polygon_7d2bae7819bcb4871fa1138f5ed7ee47.bindTooltip(
+                `<div>
+                     Belgium: +45m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_dc45e32a814032a58c464ab4f31d9d0f = L.circle(
+                [50.5, 4.3],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.3, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 45000, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_9847c554188a4ae3cd0f6bd75764d3fd = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_1f224f51f508d222e405d665743457ae = $(`<div id="html_1f224f51f508d222e405d665743457ae" style="width: 100.0%; height: 100.0%;">Belgium: +45m porasta vode</div>`)[0];
+                popup_9847c554188a4ae3cd0f6bd75764d3fd.setContent(html_1f224f51f508d222e405d665743457ae);
+            
+        
+
+        circle_dc45e32a814032a58c464ab4f31d9d0f.bindPopup(popup_9847c554188a4ae3cd0f6bd75764d3fd)
+        ;
+
+        
+    
+    
+            var polygon_21ac45ff2be0eafd27b3959798078409 = L.polygon(
+                [[49.0, 0.0], [50.0, 2.0], [51.0, 2.0], [50.5, 1.0]],
+                {"bubblingMouseEvents": true, "color": "#E65100", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E65100", "fillOpacity": 0.6, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_8c1ba57a83afe4dce12dad1aa54dd74d = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_f39afbdc984b192e73727398d352794e = $(`<div id="html_f39afbdc984b192e73727398d352794e" style="width: 100.0%; height: 100.0%;">         <b>Northern France</b><br>         Porast vode: <b>+40m</b><br>         Nadmorska v.: 15m<br>         Stupanj rizika: <b>Umjereno</b>         </div>`)[0];
+                popup_8c1ba57a83afe4dce12dad1aa54dd74d.setContent(html_f39afbdc984b192e73727398d352794e);
+            
+        
+
+        polygon_21ac45ff2be0eafd27b3959798078409.bindPopup(popup_8c1ba57a83afe4dce12dad1aa54dd74d)
+        ;
+
+        
+    
+    
+            polygon_21ac45ff2be0eafd27b3959798078409.bindTooltip(
+                `<div>
+                     Northern France: +40m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_1ec68bd19259be5589bcb6acfe597bf8 = L.circle(
+                [50.125, 1.25],
+                {"bubblingMouseEvents": true, "color": "#E65100", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E65100", "fillOpacity": 0.3, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 40000, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_d8ab09278ea1d640b03b04f77551aca1 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_844a1a6fdad8657c43dea5f689fd1399 = $(`<div id="html_844a1a6fdad8657c43dea5f689fd1399" style="width: 100.0%; height: 100.0%;">Northern France: +40m porasta vode</div>`)[0];
+                popup_d8ab09278ea1d640b03b04f77551aca1.setContent(html_844a1a6fdad8657c43dea5f689fd1399);
+            
+        
+
+        circle_1ec68bd19259be5589bcb6acfe597bf8.bindPopup(popup_d8ab09278ea1d640b03b04f77551aca1)
+        ;
+
+        
+    
+    
+            var polygon_c075351c6d79514b5676332fd731b3a6 = L.polygon(
+                [[51.0, 5.0], [54.5, 8.0], [55.0, 15.0], [53.0, 16.0], [52.0, 14.0]],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_423e679705aa79c69f0cafdace46deb1 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_01baf414ef69844150c203f5c754fc31 = $(`<div id="html_01baf414ef69844150c203f5c754fc31" style="width: 100.0%; height: 100.0%;">         <b>Germany (North)</b><br>         Porast vode: <b>+43m</b><br>         Nadmorska v.: 12m<br>         Stupanj rizika: <b>Visoko</b>         </div>`)[0];
+                popup_423e679705aa79c69f0cafdace46deb1.setContent(html_01baf414ef69844150c203f5c754fc31);
+            
+        
+
+        polygon_c075351c6d79514b5676332fd731b3a6.bindPopup(popup_423e679705aa79c69f0cafdace46deb1)
+        ;
+
+        
+    
+    
+            polygon_c075351c6d79514b5676332fd731b3a6.bindTooltip(
+                `<div>
+                     Germany (North): +43m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_df41e9cf0f3ce7d5dd33d2217d46f896 = L.circle(
+                [53.1, 11.6],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.3, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 43000, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_96d1a878bebc289ff75af0740867b08d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_17df3c6c265f7df3b16a1005675e6dde = $(`<div id="html_17df3c6c265f7df3b16a1005675e6dde" style="width: 100.0%; height: 100.0%;">Germany (North): +43m porasta vode</div>`)[0];
+                popup_96d1a878bebc289ff75af0740867b08d.setContent(html_17df3c6c265f7df3b16a1005675e6dde);
+            
+        
+
+        circle_df41e9cf0f3ce7d5dd33d2217d46f896.bindPopup(popup_96d1a878bebc289ff75af0740867b08d)
+        ;
+
+        
+    
+    
+            var polygon_577b0ebdb5c14cd3147491c824fc6d15 = L.polygon(
+                [[54.5, 8.0], [57.5, 15.0], [57.0, 12.0], [55.0, 9.0]],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_65f108d2933484de0b944722a3dd318e = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_8af27b485679455e461e4e8a5a67d822 = $(`<div id="html_8af27b485679455e461e4e8a5a67d822" style="width: 100.0%; height: 100.0%;">         <b>Denmark</b><br>         Porast vode: <b>+50m</b><br>         Nadmorska v.: 5m<br>         Stupanj rizika: <b>Kritično</b>         </div>`)[0];
+                popup_65f108d2933484de0b944722a3dd318e.setContent(html_8af27b485679455e461e4e8a5a67d822);
+            
+        
+
+        polygon_577b0ebdb5c14cd3147491c824fc6d15.bindPopup(popup_65f108d2933484de0b944722a3dd318e)
+        ;
+
+        
+    
+    
+            polygon_577b0ebdb5c14cd3147491c824fc6d15.bindTooltip(
+                `<div>
+                     Denmark: +50m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_6b9bc03ceed0302a67de2ede8bb5c57a = L.circle(
+                [56.0, 11.0],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.3, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 50000, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_542cea70aa1253ab46fc9bede210e6ac = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_50fe1496339c7cab44d7d71f6360987c = $(`<div id="html_50fe1496339c7cab44d7d71f6360987c" style="width: 100.0%; height: 100.0%;">Denmark: +50m porasta vode</div>`)[0];
+                popup_542cea70aa1253ab46fc9bede210e6ac.setContent(html_50fe1496339c7cab44d7d71f6360987c);
+            
+        
+
+        circle_6b9bc03ceed0302a67de2ede8bb5c57a.bindPopup(popup_542cea70aa1253ab46fc9bede210e6ac)
+        ;
+
+        
+    
+    
+            var polygon_8eed791a10afe33418b5d56d080d95b8 = L.polygon(
+                [[50.0, -4.0], [53.0, -2.0], [55.0, 0.5], [52.0, -1.0]],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_42090fda46b120362b6bd18ed62fc3cd = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_5e882f4c63af11cac7c201e97ddaeb5b = $(`<div id="html_5e882f4c63af11cac7c201e97ddaeb5b" style="width: 100.0%; height: 100.0%;">         <b>England</b><br>         Porast vode: <b>+45m</b><br>         Nadmorska v.: 10m<br>         Stupanj rizika: <b>Kritično</b>         </div>`)[0];
+                popup_42090fda46b120362b6bd18ed62fc3cd.setContent(html_5e882f4c63af11cac7c201e97ddaeb5b);
+            
+        
+
+        polygon_8eed791a10afe33418b5d56d080d95b8.bindPopup(popup_42090fda46b120362b6bd18ed62fc3cd)
+        ;
+
+        
+    
+    
+            polygon_8eed791a10afe33418b5d56d080d95b8.bindTooltip(
+                `<div>
+                     England: +45m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_07d50870265bd34a5d9ed78546f3fc90 = L.circle(
+                [52.5, -1.625],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.3, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 45000, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_ae91f864e62db491d2425bd99b14dd8a = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_27621df6e6566ee1e44510e9c89a1be9 = $(`<div id="html_27621df6e6566ee1e44510e9c89a1be9" style="width: 100.0%; height: 100.0%;">England: +45m porasta vode</div>`)[0];
+                popup_ae91f864e62db491d2425bd99b14dd8a.setContent(html_27621df6e6566ee1e44510e9c89a1be9);
+            
+        
+
+        circle_07d50870265bd34a5d9ed78546f3fc90.bindPopup(popup_ae91f864e62db491d2425bd99b14dd8a)
+        ;
+
+        
+    
+    
+            var polygon_b8ad0b05916212b29ffd543d37c62b34 = L.polygon(
+                [[51.0, -10.0], [55.0, -6.0], [54.0, -5.5], [52.0, -7.0]],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_72a8e8e75f6b136f9fd87ed8ab4c9f7f = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_e865857b062ca854a9dd85488e0bfbea = $(`<div id="html_e865857b062ca854a9dd85488e0bfbea" style="width: 100.0%; height: 100.0%;">         <b>Ireland</b><br>         Porast vode: <b>+50m</b><br>         Nadmorska v.: 5m<br>         Stupanj rizika: <b>Kritično</b>         </div>`)[0];
+                popup_72a8e8e75f6b136f9fd87ed8ab4c9f7f.setContent(html_e865857b062ca854a9dd85488e0bfbea);
+            
+        
+
+        polygon_b8ad0b05916212b29ffd543d37c62b34.bindPopup(popup_72a8e8e75f6b136f9fd87ed8ab4c9f7f)
+        ;
+
+        
+    
+    
+            polygon_b8ad0b05916212b29ffd543d37c62b34.bindTooltip(
+                `<div>
+                     Ireland: +50m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_58e0021b455334a20a9ecbbc22874d5a = L.circle(
+                [53.0, -7.125],
+                {"bubblingMouseEvents": true, "color": "#B71C1C", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B71C1C", "fillOpacity": 0.3, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 50000, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b472ee4d36d1fdfb1c09c856d2884417);
+        
+    
+        var popup_2281602525605dbaa97e9931e68483cf = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_1db188c9c9ed2ae3eaa8f01c919b1e8c = $(`<div id="html_1db188c9c9ed2ae3eaa8f01c919b1e8c" style="width: 100.0%; height: 100.0%;">Ireland: +50m porasta vode</div>`)[0];
+                popup_2281602525605dbaa97e9931e68483cf.setContent(html_1db188c9c9ed2ae3eaa8f01c919b1e8c);
+            
+        
+
+        circle_58e0021b455334a20a9ecbbc22874d5a.bindPopup(popup_2281602525605dbaa97e9931e68483cf)
+        ;
+
+        
+    
+    
+            feature_group_b472ee4d36d1fdfb1c09c856d2884417.addTo(map_25bc0bbac857d761fb78213ed283669e);
+        
+    
+            var feature_group_413a7b32199b1170eed4adc0775d5ee9 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var marker_6d4845276dec02c9cdd6fd320b4e0255 = L.marker(
+                [52.3759, 9.7315],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_bccf11bcfb6f0326283c830196ad7609 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "star",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_c2bc328a67c15bfceb75417f28434b86 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4c8cf264c0bd4906bd0e3cb3abd5eea1 = $(`<div id="html_4c8cf264c0bd4906bd0e3cb3abd5eea1" style="width: 100.0%; height: 100.0%;">                 <b>Hannover</b><br>                 <span style="color: red; font-weight: bold;">REFERENTNA TOČKA</span><br>                 Nadmorska v.: 55m<br>                 Status: Početna razina vode                 </div>`)[0];
+                popup_c2bc328a67c15bfceb75417f28434b86.setContent(html_4c8cf264c0bd4906bd0e3cb3abd5eea1);
+            
+        
+
+        marker_6d4845276dec02c9cdd6fd320b4e0255.bindPopup(popup_c2bc328a67c15bfceb75417f28434b86)
+        ;
+
+        
+    
+    
+            marker_6d4845276dec02c9cdd6fd320b4e0255.bindTooltip(
+                `<div>
+                     Hannover - Referentna točka (55m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_6d4845276dec02c9cdd6fd320b4e0255.setIcon(icon_bccf11bcfb6f0326283c830196ad7609);
+            
+    
+            var marker_ae6f2c07a36a0cd879be7aac45d17c93 = L.marker(
+                [53.55, 10.0],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_26f3d986c7fb49b216820759d832362d = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_e2e9efcff5550de74c5f40ac6e8365d9 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_3257b9cb9a5894410ea1ddfcd734cb40 = $(`<div id="html_3257b9cb9a5894410ea1ddfcd734cb40" style="width: 100.0%; height: 100.0%;">                 <b>Hamburg</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+45m</b><br>                 Nadmorska v.: 10m                 </div>`)[0];
+                popup_e2e9efcff5550de74c5f40ac6e8365d9.setContent(html_3257b9cb9a5894410ea1ddfcd734cb40);
+            
+        
+
+        marker_ae6f2c07a36a0cd879be7aac45d17c93.bindPopup(popup_e2e9efcff5550de74c5f40ac6e8365d9)
+        ;
+
+        
+    
+    
+            marker_ae6f2c07a36a0cd879be7aac45d17c93.bindTooltip(
+                `<div>
+                     Hamburg - Poplavljen (+45m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_ae6f2c07a36a0cd879be7aac45d17c93.setIcon(icon_26f3d986c7fb49b216820759d832362d);
+            
+    
+            var marker_8a5f19357d16a2bcf5d4150dcd4f8d20 = L.marker(
+                [53.07, 8.8],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_c62da4c1d4b8b2a3f6db9a0d8dccb3d0 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_0627253adf228b0ca64a2076ca56dfd5 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f847c26d6e2a71342cea951b62355c16 = $(`<div id="html_f847c26d6e2a71342cea951b62355c16" style="width: 100.0%; height: 100.0%;">                 <b>Bremen</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+50m</b><br>                 Nadmorska v.: 5m                 </div>`)[0];
+                popup_0627253adf228b0ca64a2076ca56dfd5.setContent(html_f847c26d6e2a71342cea951b62355c16);
+            
+        
+
+        marker_8a5f19357d16a2bcf5d4150dcd4f8d20.bindPopup(popup_0627253adf228b0ca64a2076ca56dfd5)
+        ;
+
+        
+    
+    
+            marker_8a5f19357d16a2bcf5d4150dcd4f8d20.bindTooltip(
+                `<div>
+                     Bremen - Poplavljen (+50m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_8a5f19357d16a2bcf5d4150dcd4f8d20.setIcon(icon_c62da4c1d4b8b2a3f6db9a0d8dccb3d0);
+            
+    
+            var marker_f49ca8cbb730f883a470be38944c2b6a = L.marker(
+                [52.52, 13.4],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_dd4900f4e7b11b4c77623f01e56373ca = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_5c3efc5ef23f0f8e650f33963703da6f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_00b8c9df3dea9891c59311301ff9bd5c = $(`<div id="html_00b8c9df3dea9891c59311301ff9bd5c" style="width: 100.0%; height: 100.0%;">                 <b>Berlin</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+20m</b><br>                 Nadmorska v.: 35m                 </div>`)[0];
+                popup_5c3efc5ef23f0f8e650f33963703da6f.setContent(html_00b8c9df3dea9891c59311301ff9bd5c);
+            
+        
+
+        marker_f49ca8cbb730f883a470be38944c2b6a.bindPopup(popup_5c3efc5ef23f0f8e650f33963703da6f)
+        ;
+
+        
+    
+    
+            marker_f49ca8cbb730f883a470be38944c2b6a.bindTooltip(
+                `<div>
+                     Berlin - Poplavljen (+20m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_f49ca8cbb730f883a470be38944c2b6a.setIcon(icon_dd4900f4e7b11b4c77623f01e56373ca);
+            
+    
+            var marker_2517a4755e69c9b4792e53388dc15dab = L.marker(
+                [52.37, 4.9],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_e350fe62ba68d1b4693475f0eef5e67a = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_a772dbd692b2d618f799d1a3b2cd7541 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8388f4363bc069d0547601713f8d7b81 = $(`<div id="html_8388f4363bc069d0547601713f8d7b81" style="width: 100.0%; height: 100.0%;">                 <b>Amsterdam</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+53m</b><br>                 Nadmorska v.: 2m                 </div>`)[0];
+                popup_a772dbd692b2d618f799d1a3b2cd7541.setContent(html_8388f4363bc069d0547601713f8d7b81);
+            
+        
+
+        marker_2517a4755e69c9b4792e53388dc15dab.bindPopup(popup_a772dbd692b2d618f799d1a3b2cd7541)
+        ;
+
+        
+    
+    
+            marker_2517a4755e69c9b4792e53388dc15dab.bindTooltip(
+                `<div>
+                     Amsterdam - Poplavljen (+53m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_2517a4755e69c9b4792e53388dc15dab.setIcon(icon_e350fe62ba68d1b4693475f0eef5e67a);
+            
+    
+            var marker_97183930d21a3e0c52edb7bca8e38e97 = L.marker(
+                [51.93, 4.47],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_9e7d3ac3bd3049ef9a5b9c74de614155 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_b6bba8eb135d73be8fa10e8009de4168 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_579696401a5caae55cae890f52e8a444 = $(`<div id="html_579696401a5caae55cae890f52e8a444" style="width: 100.0%; height: 100.0%;">                 <b>Rotterdam</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+53m</b><br>                 Nadmorska v.: 2m                 </div>`)[0];
+                popup_b6bba8eb135d73be8fa10e8009de4168.setContent(html_579696401a5caae55cae890f52e8a444);
+            
+        
+
+        marker_97183930d21a3e0c52edb7bca8e38e97.bindPopup(popup_b6bba8eb135d73be8fa10e8009de4168)
+        ;
+
+        
+    
+    
+            marker_97183930d21a3e0c52edb7bca8e38e97.bindTooltip(
+                `<div>
+                     Rotterdam - Poplavljen (+53m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_97183930d21a3e0c52edb7bca8e38e97.setIcon(icon_9e7d3ac3bd3049ef9a5b9c74de614155);
+            
+    
+            var marker_abaca7efc198534a1f3f23045aef9b09 = L.marker(
+                [51.22, 4.4],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_707e6f825f638e618cd98e2a752ed445 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_684c35cff15912d03fbaa3d97de4c166 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_539840dd0b3207286e0b3032617a407c = $(`<div id="html_539840dd0b3207286e0b3032617a407c" style="width: 100.0%; height: 100.0%;">                 <b>Antwerp</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+52m</b><br>                 Nadmorska v.: 3m                 </div>`)[0];
+                popup_684c35cff15912d03fbaa3d97de4c166.setContent(html_539840dd0b3207286e0b3032617a407c);
+            
+        
+
+        marker_abaca7efc198534a1f3f23045aef9b09.bindPopup(popup_684c35cff15912d03fbaa3d97de4c166)
+        ;
+
+        
+    
+    
+            marker_abaca7efc198534a1f3f23045aef9b09.bindTooltip(
+                `<div>
+                     Antwerp - Poplavljen (+52m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_abaca7efc198534a1f3f23045aef9b09.setIcon(icon_707e6f825f638e618cd98e2a752ed445);
+            
+    
+            var marker_af1917ebec3591f75bfdf3d9d1d20e01 = L.marker(
+                [50.85, 4.35],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_62d9c3eef2f163c39bcf381457bea28a = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "check",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_74f6a52eaaa5093bb60c8042c0e63f5d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_9e53b2ef9d34618072fd3cd83b0c9b2a = $(`<div id="html_9e53b2ef9d34618072fd3cd83b0c9b2a" style="width: 100.0%; height: 100.0%;">                 <b>Brussels</b><br>                 <span style="color: green;">🟢 SIGURAN</span><br>                 Nadmorska v.: 65m<br>                 Razlika: 10m iznad vode                 </div>`)[0];
+                popup_74f6a52eaaa5093bb60c8042c0e63f5d.setContent(html_9e53b2ef9d34618072fd3cd83b0c9b2a);
+            
+        
+
+        marker_af1917ebec3591f75bfdf3d9d1d20e01.bindPopup(popup_74f6a52eaaa5093bb60c8042c0e63f5d)
+        ;
+
+        
+    
+    
+            marker_af1917ebec3591f75bfdf3d9d1d20e01.bindTooltip(
+                `<div>
+                     Brussels - Siguran
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_af1917ebec3591f75bfdf3d9d1d20e01.setIcon(icon_62d9c3eef2f163c39bcf381457bea28a);
+            
+    
+            var marker_4291d9cb4bc4efbf400aaf633aa0cabc = L.marker(
+                [48.85, 2.35],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_fe53dbb506a94401e8326929aad882c1 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_ebae62158640a6092cf90f3f1e3d7cb8 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_dbcdbf1a0d3b97d8044fc51dda5d86dc = $(`<div id="html_dbcdbf1a0d3b97d8044fc51dda5d86dc" style="width: 100.0%; height: 100.0%;">                 <b>Paris</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+20m</b><br>                 Nadmorska v.: 35m                 </div>`)[0];
+                popup_ebae62158640a6092cf90f3f1e3d7cb8.setContent(html_dbcdbf1a0d3b97d8044fc51dda5d86dc);
+            
+        
+
+        marker_4291d9cb4bc4efbf400aaf633aa0cabc.bindPopup(popup_ebae62158640a6092cf90f3f1e3d7cb8)
+        ;
+
+        
+    
+    
+            marker_4291d9cb4bc4efbf400aaf633aa0cabc.bindTooltip(
+                `<div>
+                     Paris - Poplavljen (+20m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_4291d9cb4bc4efbf400aaf633aa0cabc.setIcon(icon_fe53dbb506a94401e8326929aad882c1);
+            
+    
+            var marker_b99bea86cdbd55f42dd5455863442597 = L.marker(
+                [55.68, 12.57],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_b6349221fca4daf27584fec4a9d1dc55 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_72255dfb7d5da0ffb08f59253d793382 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f3d47c3a1fc5a2ff66da1be51e5d4c8c = $(`<div id="html_f3d47c3a1fc5a2ff66da1be51e5d4c8c" style="width: 100.0%; height: 100.0%;">                 <b>Copenhagen</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+50m</b><br>                 Nadmorska v.: 5m                 </div>`)[0];
+                popup_72255dfb7d5da0ffb08f59253d793382.setContent(html_f3d47c3a1fc5a2ff66da1be51e5d4c8c);
+            
+        
+
+        marker_b99bea86cdbd55f42dd5455863442597.bindPopup(popup_72255dfb7d5da0ffb08f59253d793382)
+        ;
+
+        
+    
+    
+            marker_b99bea86cdbd55f42dd5455863442597.bindTooltip(
+                `<div>
+                     Copenhagen - Poplavljen (+50m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_b99bea86cdbd55f42dd5455863442597.setIcon(icon_b6349221fca4daf27584fec4a9d1dc55);
+            
+    
+            var marker_30be3b9d7d2203260d03d2db6c07a276 = L.marker(
+                [51.5, -0.13],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_0b052b160dc7580cc8e15b8ad222351e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_7aab0a8e6b16f9798d9bc5a59be3d305 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_b0a67362aff216d5ba5fa21411406c45 = $(`<div id="html_b0a67362aff216d5ba5fa21411406c45" style="width: 100.0%; height: 100.0%;">                 <b>London</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+50m</b><br>                 Nadmorska v.: 5m                 </div>`)[0];
+                popup_7aab0a8e6b16f9798d9bc5a59be3d305.setContent(html_b0a67362aff216d5ba5fa21411406c45);
+            
+        
+
+        marker_30be3b9d7d2203260d03d2db6c07a276.bindPopup(popup_7aab0a8e6b16f9798d9bc5a59be3d305)
+        ;
+
+        
+    
+    
+            marker_30be3b9d7d2203260d03d2db6c07a276.bindTooltip(
+                `<div>
+                     London - Poplavljen (+50m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_30be3b9d7d2203260d03d2db6c07a276.setIcon(icon_0b052b160dc7580cc8e15b8ad222351e);
+            
+    
+            var marker_8fe273a7a26aff2043d912fa89279d4c = L.marker(
+                [53.33, -6.26],
+                {
+}
+            ).addTo(feature_group_413a7b32199b1170eed4adc0775d5ee9);
+        
+    
+            var icon_e308abfc9f15ce905dee6639cc4504b5 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_8c9e87af52be8cc9e022323bd6074509 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_05ea11a155bfc0286f0e84f36e997c63 = $(`<div id="html_05ea11a155bfc0286f0e84f36e997c63" style="width: 100.0%; height: 100.0%;">                 <b>Dublin</b><br>                 <span style="color: red;">🔴 BIT ĆE POPLAVLJEN</span><br>                 Porast vode: <b>+45m</b><br>                 Nadmorska v.: 10m                 </div>`)[0];
+                popup_8c9e87af52be8cc9e022323bd6074509.setContent(html_05ea11a155bfc0286f0e84f36e997c63);
+            
+        
+
+        marker_8fe273a7a26aff2043d912fa89279d4c.bindPopup(popup_8c9e87af52be8cc9e022323bd6074509)
+        ;
+
+        
+    
+    
+            marker_8fe273a7a26aff2043d912fa89279d4c.bindTooltip(
+                `<div>
+                     Dublin - Poplavljen (+45m)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_8fe273a7a26aff2043d912fa89279d4c.setIcon(icon_e308abfc9f15ce905dee6639cc4504b5);
+            
+    
+            feature_group_413a7b32199b1170eed4adc0775d5ee9.addTo(map_25bc0bbac857d761fb78213ed283669e);
+        
+    
+            var feature_group_84763211de4f5a032533da92a20c24f5 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_de6dd386b4d47002f2d7f1f63db6bb8b = L.circle(
+                [52.3759, 9.7315],
+                {"bubblingMouseEvents": true, "color": "yellow", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "yellow", "fillOpacity": 0.1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 50000, "stroke": true, "weight": 3}
+            ).addTo(feature_group_84763211de4f5a032533da92a20c24f5);
+        
+    
+        var popup_860c76db72ba3f95421606a04d494c56 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_dc9ca35d5316c6c9d9f9cf5717b95b8c = $(`<div id="html_dc9ca35d5316c6c9d9f9cf5717b95b8c" style="width: 100.0%; height: 100.0%;">Hannover referentna zona (50km)</div>`)[0];
+                popup_860c76db72ba3f95421606a04d494c56.setContent(html_dc9ca35d5316c6c9d9f9cf5717b95b8c);
+            
+        
+
+        circle_de6dd386b4d47002f2d7f1f63db6bb8b.bindPopup(popup_860c76db72ba3f95421606a04d494c56)
+        ;
+
+        
+    
+    
+            var polygon_8c8283a7ee9cad9786c5125dba357278 = L.polygon(
+                [[54.0, 3.0], [55.0, 8.0], [54.0, 15.0], [51.0, 14.0], [50.0, 8.0]],
+                {"bubblingMouseEvents": true, "color": "#D32F2F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#D32F2F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_84763211de4f5a032533da92a20c24f5);
+        
+    
+        var popup_b448fcd87e0215578d4f17bf71ad7626 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_d275f07eb71e368fbcee096a6b9bab37 = $(`<div id="html_d275f07eb71e368fbcee096a6b9bab37" style="width: 100.0%; height: 100.0%;">Zona kritičnog rizika</div>`)[0];
+                popup_b448fcd87e0215578d4f17bf71ad7626.setContent(html_d275f07eb71e368fbcee096a6b9bab37);
+            
+        
+
+        polygon_8c8283a7ee9cad9786c5125dba357278.bindPopup(popup_b448fcd87e0215578d4f17bf71ad7626)
+        ;
+
+        
+    
+    
+            feature_group_84763211de4f5a032533da92a20c24f5.addTo(map_25bc0bbac857d761fb78213ed283669e);
+        
+    
+            var layer_control_80ecef391742026c43b392d80fa11676_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_aa77327209f091d5c5b1d507cf346c98,
+                    "Light Map" : tile_layer_254d516024e6a5a7d382134cad2d9645,
+                    "Detailed Map" : tile_layer_97ef63092b9d921d7ec8d5c19b6cc967,
+                },
+                overlays :  {
+                    "\ud83c\udf0a Poplavljena Podru\u010dja" : feature_group_b472ee4d36d1fdfb1c09c856d2884417,
+                    "\ud83c\udfd9\ufe0f Gradovi" : feature_group_413a7b32199b1170eed4adc0775d5ee9,
+                    "\u26a0\ufe0f Visoko Rizi\u010dna Podru\u010dja" : feature_group_84763211de4f5a032533da92a20c24f5,
+                },
+            };
+            let layer_control_80ecef391742026c43b392d80fa11676 = L.control.layers(
+                layer_control_80ecef391742026c43b392d80fa11676_layers.base_layers,
+                layer_control_80ecef391742026c43b392d80fa11676_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_25bc0bbac857d761fb78213ed283669e);
+
+        
+    
+            var tile_layer_7dc67d1a787c6b7162c7a6b6b8265cf6 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detect_retina": false, "max_native_zoom": 19, "max_zoom": 19, "min_zoom": 0, "no_wrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
+            );
+            var mini_map_0a46839785a30f21cd3362adf4ed761d = new L.Control.MiniMap(
+                tile_layer_7dc67d1a787c6b7162c7a6b6b8265cf6,
+                {
+  "position": "bottomright",
+  "width": 150,
+  "height": 150,
+  "collapsedWidth": 25,
+  "collapsedHeight": 25,
+  "zoomLevelOffset": -5,
+  "centerFixed": false,
+  "zoomAnimation": false,
+  "toggleDisplay": true,
+  "autoToggleDisplay": false,
+  "minimized": false,
+}
+            );
+            map_25bc0bbac857d761fb78213ed283669e.addControl(mini_map_0a46839785a30f21cd3362adf4ed761d);
+        
+    
+            L.control.fullscreen(
+                {
+  "position": "topright",
+  "title": "Full Screen",
+  "titleCancel": "Exit Full Screen",
+  "forceSeparateButton": false,
+}
+            ).addTo(map_25bc0bbac857d761fb78213ed283669e);
+        
+    
+            var measure_control_71396d1695faaecb56c78485c41b6504 = new L.Control.Measure(
+                {
+  "position": "bottomleft",
+  "primaryLengthUnit": "meters",
+  "secondaryLengthUnit": "miles",
+  "primaryAreaUnit": "sqmeters",
+  "secondaryAreaUnit": "acres",
+});
+            map_25bc0bbac857d761fb78213ed283669e.addControl(measure_control_71396d1695faaecb56c78485c41b6504);
+
+            // Workaround for using this plugin with Leaflet>=1.8.0
+            // https://github.com/ljagis/leaflet-measure/issues/171
+            L.Control.Measure.include({
+                _setCaptureMarkerIcon: function () {
+                    // disable autopan
+                    this._captureMarker.options.autoPanOnFocus = false;
+                    // default function
+                    this._captureMarker.setIcon(
+                        L.divIcon({
+                            iconSize: this._map.getSize().multiplyBy(2)
+                        })
+                    );
+                },
+            });
+
+        
+</script>
+</html>
