@@ -84,6 +84,8 @@ Ova analiza prikazuje koja bi područja bila pod vodom ako bi se voda podigla do
 - `flood_map.png` - Kartografska karta s gradovima
 - `flood_analysis.png` - Detaljne analize i grafici
 - `index.html` - Interaktivna HTML stranica (za lokalni server)
+- `immowelt_scraper.py` - Scraper za Immowelt oglase (Playwright)
+- `requirements-scraper.txt` - Zavisnosti za scraper
 - `README.md` - Ovaj dokument
 
 ## 🚀 Pokretanje
@@ -117,6 +119,49 @@ python3 -m http.server 8000
 - Analiza koristi aproksimativne nadmorske visine po državama
 - Simulacija je model koji pokazuje teoretski scenarij
 - Sve državne granice su jasno vidljive na kartama
+
+---
+
+## 🏠 Immowelt Scraper (`immowelt_scraper.py`)
+
+Alat za dohvat pojedinačnog oglasa s Immowelt-tipa portala koji blokiraju
+"obične" HTTP klijente (requests/curl) detekcijom botova na razini CDN-a.
+
+### Zašto obični `requests`/`curl` ne rade
+Immowelt ne vraća sadržaj bez pravog preglednika: traži izvršavanje
+JavaScripta (bot-challenge), realan otisak preglednika i renderira dio
+sadržaja tek nakon JS-a. Zato koristimo **pravi Chromium (Playwright)** s
+realnim otiskom umjesto da se pravimo da smo preglednik u zaglavljima.
+
+### Kako zaobilazi blokadu
+- Pravi Chromium engine (rješava JS/bot-challenge, ne samo UA provjeru)
+- Njemačka lokalizacija `de-DE` + vremenska zona `Europe/Berlin`
+- Realan User-Agent i `Accept-Language`/`Sec-Fetch-*` zaglavlja
+- Uklanjanje automation-tragova (`navigator.webdriver`, plugins, chrome…)
+- Čekanje `networkidle` + automatsko zatvaranje cookie/consent bannera
+- Izvlačenje iz **strukturiranih** izvora (JSON-LD, `__NEXT_DATA__`) uz
+  DOM-fallback → otporno na kozmetičke promjene stranice
+
+### Instalacija i pokretanje
+```bash
+pip install -r requirements-scraper.txt
+playwright install chromium          # na tvom računalu s normalnim internetom
+
+python3 immowelt_scraper.py "https://www.immowelt.de/expose/<id>" -o oglas.json
+python3 immowelt_scraper.py "<url>" --screenshot oglas.png --save-html oglas.html
+python3 immowelt_scraper.py "<url>" --headful --delay 4   # debug / CAPTCHA
+```
+
+Rezultat je JSON s `json_ld_summary` (naslov, cijena, adresa, m², sobe),
+punim `json_ld_raw`, `next_data_props` i `dom_fallback`.
+
+### Napomene
+- **Mrežno ograničenje:** ako okruženje (npr. CI/sandbox s egress-proxyjem)
+  ne dopušta izlaz na `immowelt.de`, dohvat neće uspjeti bez obzira na
+  skriptu — pokreni na računalu s normalnim pristupom internetu.
+- **Odgovorno korištenje:** alat dohvaća **jedan** javni oglas uz pauze;
+  poštuj Uvjete korištenja portala i ne koristi ga za masovno prikupljanje.
+  Za teže blokade (CAPTCHA zid) koristi `--headful` i/ili rezidencijalni proxy.
 
 ---
 

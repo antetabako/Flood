@@ -1,0 +1,5 @@
+# Ovisnosti za immowelt_scraper.py
+# Instalacija:
+#   pip install -r requirements-scraper.txt
+#   playwright install chromium
+playwright>=1.40
