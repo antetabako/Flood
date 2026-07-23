@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Scraper izlazi
+*.log
+oglas.json
+oglas.png
+oglas.html
