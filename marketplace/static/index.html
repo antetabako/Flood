@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoMatch — pametna pretraga automobila</title>
+  <meta name="description" content="Marketplace koji spaja razgovornu pretragu s preciznom strukturom podataka i pronalazi vozilo koje odgovara tvom načinu života.">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <span class="logo-mark">◈</span>
+      <span>AutoMatch</span>
+    </div>
+
+    <div class="searchbox" id="searchbox">
+      <span class="icon">⌕</span>
+      <input id="q" type="text" autocomplete="off" spellcheck="false"
+             placeholder="Opiši što tražiš — npr. „obiteljski karavan do 15000 eur dizel automatik blizu Zagreba“">
+      <button class="clear" id="clear" title="Očisti">✕</button>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <button class="btn rail-toggle" id="railToggle">Filteri</button>
+    <button class="btn btn-primary" id="openWizard">
+      <span>✦</span> Pronađi moj auto
+    </button>
+  </div>
+  <div class="understood" id="understood"></div>
+</header>
+
+<main class="shell">
+  <aside class="rail" id="rail" aria-label="Filteri"></aside>
+
+  <section>
+    <div class="results-head">
+      <div class="results-count" id="count">Učitavam…</div>
+      <div class="spacer"></div>
+      <label class="sr-only" for="sort">Sortiraj</label>
+      <select class="control" id="sort" style="width:auto">
+        <option value="relevance">Najbolje podudaranje</option>
+        <option value="price_asc">Cijena: rastuće</option>
+        <option value="price_desc">Cijena: padajuće</option>
+        <option value="mileage_asc">Kilometraža: najmanja</option>
+        <option value="year_desc">Godište: najnovije</option>
+        <option value="power_desc">Snaga: najveća</option>
+        <option value="newest">Najnovije objavljeno</option>
+      </select>
+    </div>
+
+    <div id="notice"></div>
+    <div class="grid" id="grid"></div>
+    <div style="text-align:center;margin-top:24px">
+      <button class="btn" id="more" style="display:none">Prikaži još</button>
+    </div>
+  </section>
+</main>
+
+<div class="tray" id="tray">
+  <strong style="font-size:13px">Usporedi</strong>
+  <div class="tray-items" id="trayItems"></div>
+  <button class="btn btn-primary btn-sm" id="doCompare">Usporedi</button>
+  <button class="btn btn-ghost btn-sm" id="clearTray">Odustani</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <div class="spacer"></div>
+      <button class="modal-close" id="modalClose" aria-label="Zatvori">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
