@@ -16,6 +16,9 @@
   --brand: #1668e3;
   --brand-dark: #0f4fb0;
   --brand-soft: #e8f0fe;
+  /* Brand text sitting on --brand-soft. Darkens on light grounds, lightens on dark
+     ones, so components never need their own per-theme override. */
+  --brand-ink: #0f4fb0;
   --accent: #00875a;
   --accent-soft: #e3f5ee;
   --warn: #b54708;
@@ -30,8 +33,11 @@
   --rail: 268px;
 }
 
+/* Dark tokens apply when the OS asks for dark, unless the viewer has explicitly chosen
+   light. The [data-theme] block below repeats them so an explicit dark choice wins on a
+   light OS too -- components only ever read tokens, never these blocks directly. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0d1117;
     --surface: #161b22;
     --surface-2: #1c232c;
@@ -43,6 +49,7 @@
     --brand: #4b93ff;
     --brand-dark: #2f7bef;
     --brand-soft: #14243d;
+    --brand-ink: #4b93ff;
     --accent: #3fbb8b;
     --accent-soft: #10291f;
     --warn: #e0913f;
@@ -53,6 +60,30 @@
     --shadow-md: 0 4px 12px rgba(0, 0, 0, .45);
     --shadow-lg: 0 16px 48px rgba(0, 0, 0, .6);
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #1c232c;
+  --border: #262d38;
+  --border-strong: #364150;
+  --text: #e6edf5;
+  --text-dim: #9aa6b6;
+  --text-faint: #6e7b8c;
+  --brand: #4b93ff;
+  --brand-dark: #2f7bef;
+  --brand-soft: #14243d;
+  --brand-ink: #4b93ff;
+  --accent: #3fbb8b;
+  --accent-soft: #10291f;
+  --warn: #e0913f;
+  --warn-soft: #2b2010;
+  --danger: #f2717c;
+  --danger-soft: #2c1418;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, .6);
 }
 
 * { box-sizing: border-box; }
@@ -223,13 +254,12 @@ a { color: var(--brand); }
   display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 8px 4px 11px;
   background: var(--brand-soft);
-  color: var(--brand-dark);
+  color: var(--brand-ink);
   border: 1px solid transparent;
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
 }
-@media (prefers-color-scheme: dark) { .chip { color: var(--brand); } }
 .chip button {
   border: 0; background: transparent; color: inherit;
   padding: 0 2px; line-height: 1; opacity: .6; font-size: 14px;
@@ -520,9 +550,8 @@ select.control {
   font-weight: 560;
 }
 .price-check.good { background: var(--accent-soft); color: var(--accent); }
-.price-check.mid { background: var(--brand-soft); color: var(--brand-dark); }
+.price-check.mid { background: var(--brand-soft); color: var(--brand-ink); }
 .price-check.bad { background: var(--danger-soft); color: var(--danger); }
-@media (prefers-color-scheme: dark) { .price-check.mid { color: var(--brand); } }
 
 .spec-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
 .spec-table td { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
@@ -556,8 +585,7 @@ select.control {
 .tco-cell .k { font-size: 11.5px; color: var(--text-dim); }
 .tco-cell .v { font-size: 17px; font-weight: 720; letter-spacing: -.02em; margin-top: 2px; }
 .tco-cell.total { background: var(--brand-soft); border-color: transparent; }
-.tco-cell.total .v { color: var(--brand-dark); }
-@media (prefers-color-scheme: dark) { .tco-cell.total .v { color: var(--brand); } }
+.tco-cell.total .v { color: var(--brand-ink); }
 
 /* ---------- wizard ---------- */
 .wizard-progress {
@@ -587,8 +615,7 @@ select.control {
 }
 .opt:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .opt:active { transform: scale(.99); }
-.opt.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
-@media (prefers-color-scheme: dark) { .opt.on { color: var(--brand); } }
+.opt.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
 .opt .dot {
   width: 20px; height: 20px; flex: none;
   border-radius: 50%;
@@ -613,10 +640,9 @@ select.control {
   border-radius: var(--radius);
   font-size: 14px;
   font-weight: 580;
-  color: var(--brand-dark);
+  color: var(--brand-ink);
   margin-bottom: 18px;
 }
-@media (prefers-color-scheme: dark) { .req-summary { color: var(--brand); } }
 
 .match {
   display: grid;

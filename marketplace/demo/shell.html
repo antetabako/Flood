@@ -1,0 +1,124 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <span class="logo-mark">◈</span>
+      <span>AutoMatch</span>
+    </div>
+
+    <div class="searchbox" id="searchbox">
+      <span class="icon">⌕</span>
+      <input id="q" type="text" autocomplete="off" spellcheck="false"
+             placeholder="Opiši što tražiš — npr. „obiteljski karavan do 15000 eur dizel automatik blizu Zagreba“">
+      <button class="clear" id="clear" title="Očisti">✕</button>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <button class="btn rail-toggle" id="railToggle">Filteri</button>
+    <button class="btn btn-primary" id="openWizard">
+      <span>✦</span> Pronađi moj auto
+    </button>
+  </div>
+  <div class="understood" id="understood"></div>
+</header>
+
+<div class="demo-note">
+  <strong>Demo</strong>
+  <span>Pretraga, wizard i izračun troškova rade u pregledniku — nema servera. Oglasi su generirani demo podaci.</span>
+  <span class="demo-hint">Probaj: <button class="demo-try" data-q="obiteljski karavan do 20000 eur dizel automatik blizu Zagreba">obiteljski karavan do 20000 eur dizel automatik blizu Zagreba</button>
+    <button class="demo-try" data-q="jeftin gradski auto malo km do 8000 eur">jeftin gradski auto malo km</button>
+    <button class="demo-try" data-q="suv 7 sjedala 4x4 vucna kuka">suv 7 sjedala 4x4 vučna kuka</button></span>
+</div>
+
+<main class="shell">
+  <aside class="rail" id="rail" aria-label="Filteri"></aside>
+
+  <section>
+    <div class="results-head">
+      <div class="results-count" id="count">Učitavam…</div>
+      <div class="spacer"></div>
+      <label class="sr-only" for="sort">Sortiraj</label>
+      <select class="control" id="sort" style="width:auto">
+        <option value="relevance">Najbolje podudaranje</option>
+        <option value="price_asc">Cijena: rastuće</option>
+        <option value="price_desc">Cijena: padajuće</option>
+        <option value="mileage_asc">Kilometraža: najmanja</option>
+        <option value="year_desc">Godište: najnovije</option>
+        <option value="power_desc">Snaga: najveća</option>
+        <option value="newest">Najnovije objavljeno</option>
+      </select>
+    </div>
+
+    <div id="notice"></div>
+    <div class="grid" id="grid"></div>
+    <div style="text-align:center;margin-top:24px">
+      <button class="btn" id="more" style="display:none">Prikaži još</button>
+    </div>
+  </section>
+</main>
+
+<div class="tray" id="tray">
+  <strong style="font-size:13px">Usporedi</strong>
+  <div class="tray-items" id="trayItems"></div>
+  <button class="btn btn-primary btn-sm" id="doCompare">Usporedi</button>
+  <button class="btn btn-ghost btn-sm" id="clearTray">Odustani</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <div class="spacer"></div>
+      <button class="modal-close" id="modalClose" aria-label="Zatvori">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<style>
+/* Demo-only chrome: a short strip explaining that the page is self-contained, plus
+   one-click example queries. Not part of the deployed app. */
+.demo-note {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 10px 20px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.demo-note strong {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.demo-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.demo-try {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.demo-try:hover { border-color: var(--brand); color: var(--brand-ink); background: var(--brand-soft); }
+.demo-try:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+</style>
+
+<script>
+/* Example-query buttons: fill the box and run the same path a keystroke would. */
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.demo-try');
+  if (!button) return;
+  const input = document.querySelector('#q');
+  input.value = button.dataset.q;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+});
+</script>

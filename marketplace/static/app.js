@@ -41,7 +41,10 @@ const TRANSMISSION = { automatic: 'Automatik', manual: 'Ručni' };
 const DRIVE = { fwd: 'Prednji', rwd: 'Stražnji', awd: '4x4' };
 
 // ---------------------------------------------------------------- data access
-async function api(path, options) {
+/* Every server call goes through one transport, so the same UI can run against the
+ * FastAPI backend or against the in-browser engine the offline demo ships with.
+ * A demo page installs window.MARKETPLACE_TRANSPORT before this file loads. */
+async function httpTransport(path, options) {
   const res = await fetch(path, options);
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
@@ -49,6 +52,8 @@ async function api(path, options) {
   }
   return res.json();
 }
+
+const api = (path, options) => (window.MARKETPLACE_TRANSPORT || httpTransport)(path, options);
 
 function queryString() {
   const p = new URLSearchParams();

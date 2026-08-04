@@ -199,10 +199,30 @@ Vanilla JS, bez build koraka. Prati temu sustava (svijetla/tamna).
   vrijednostima po retku
 - stanje pretrage živi u URL-u, pa je pretraga djeljiva
 
+## Samostalni demo
+
+```bash
+python -m marketplace.demo.build     # marketplace/demo/index.html, otvori u pregledniku
+python -m marketplace.demo.verify    # provjeri da JS port odgovara Pythonu
+```
+
+Jedna HTML datoteka bez servera i bez mreže — parsiranje, rangiranje, opuštanje, wizard,
+troškovi i slike rade u pregledniku. Datoteka je generirana i nije u gitu; `build.py` je
+reproducira iz izvora pokraj sebe.
+
+Demo koristi **iste** `static/app.js` i `static/styles.css` kao prava aplikacija —
+zamjenjuje se samo transport (`demo/transport.js` usmjerava rute na lokalni engine
+umjesto na `fetch`), pa se sučelje ne duplicira.
+
+Logika *jest* duplicirana — `demo/engine.js` je port `search.py` i `lifestyle.py` — pa
+`demo/verify.py` pušta iste upite i profile kroz obje implementacije i pada ako se
+raziđu u parsiranim filterima, redoslijedu rezultata, izboru opuštanja ili ocjenama.
+
 ## Testovi
 
 ```bash
-python -m pytest marketplace/tests/ -q      # 74 testa
+python -m pytest marketplace/tests/ -q      # 75 testova
+python -m marketplace.demo.verify           # 75 slučajeva Python vs. JS
 ```
 
 Pokrivaju parsiranje upita (uključujući `do 2018` = godina, ne cijena, i `do 150 tis km`
@@ -220,6 +240,7 @@ marketplace/
 ├── seed.py             vPIC klijent + generator oglasa
 ├── vehicle_images.py   SVG renderer vozila
 ├── static/             sučelje (index.html, app.js, styles.css)
+├── demo/               samostalni build: JS port engine-a + provjera slaganja
 ├── data/listings.json  generirani demo set
 └── tests/
 ```
