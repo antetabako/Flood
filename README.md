@@ -122,3 +122,17 @@ python3 -m http.server 8000
 
 **Generirano:** 2026-04-25  
 **Analiza:** Severna Njemačka i susjedne zemlje
+
+---
+
+## 🥫 Špajza — pametna lista za kupovinu
+
+Uz karte poplava, repozitorij sadrži i zasebnu aplikaciju u mapi [`spajza/`](spajza/):
+offline web-aplikacija koja prati potrošnju namirnica u kućanstvu, sama predlaže shopping
+listu, podsjeća na nadopunu, procjenjuje cijenu košarice i radi mjesečne izvještaje.
+
+```bash
+npx http-server spajza -p 8080   # ili samo otvori spajza/index.html
+```
+
+Detalji i opis algoritma: [`spajza/README.md`](spajza/README.md).
