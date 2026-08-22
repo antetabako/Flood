@@ -20,8 +20,10 @@
   --nav-h: 62px;
 }
 
+/* Tamna tema: prati postavku sustava, osim kad je izričito odabrana svijetla,
+   a izričit odabir tamne teme (data-theme) uvijek pobjeđuje. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f1115;
     --surface: #171a20;
     --surface-2: #1e222a;
@@ -38,6 +40,24 @@
     --accent-soft: #1b2340;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px rgba(0, 0, 0, .35);
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --surface: #171a20;
+  --surface-2: #1e222a;
+  --line: #2a2f39;
+  --text: #e9ecf1;
+  --muted: #9aa3b2;
+  --brand: #4dbd93;
+  --brand-soft: #14332a;
+  --warn: #e0a13a;
+  --warn-soft: #33280f;
+  --danger: #f0776a;
+  --danger-soft: #35191a;
+  --accent: #8aa4ff;
+  --accent-soft: #1b2340;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px rgba(0, 0, 0, .35);
 }
 
 * { box-sizing: border-box; }

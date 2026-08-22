@@ -784,29 +784,86 @@
     var h = Store.state.household;
     if (h.notifications) { hh({ notifications: false }); return; }
     if (!('Notification' in window)) { UI.toast('Preglednik ne podržava obavijesti'); return; }
-    Notification.requestPermission().then(function (perm) {
-      if (perm === 'granted') { hh({ notifications: true }); UI.maybeNotify(); UI.toast('Obavijesti uključene'); }
-      else { UI.toast('Dopuštenje nije dano'); UI.render(); }
+    try {
+      Notification.requestPermission().then(function (perm) {
+        if (perm === 'granted') { hh({ notifications: true }); UI.maybeNotify(); UI.toast('Obavijesti uključene'); }
+        else { UI.toast('Dopuštenje nije dano'); UI.render(); }
+      }).catch(function () { UI.toast('Obavijesti nisu dostupne ovdje'); });
+    } catch (e) {
+      UI.toast('Obavijesti nisu dostupne ovdje');
+    }
+  };
+
+  /* Ugrađeni prikaz (npr. u okviru) ne smije preuzimati datoteke — tamo nudimo tekst. */
+  function embedded() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+  }
+
+  function copyFrom(ta) {
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* ide dalje */ }
+    if (ok) { UI.toast('Kopirano'); return; }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(ta.value).then(
+        function () { UI.toast('Kopirano'); },
+        function () { UI.toast('Označi tekst i kopiraj ručno'); }
+      );
+      return;
+    }
+    UI.toast('Označi tekst i kopiraj ručno');
+  }
+
+  A['export'] = function () {
+    var json = Store.exportJSON();
+    if (!embedded()) {
+      var blob = new Blob([json], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'spajza-' + U.today() + '.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      UI.toast('Datoteka preuzeta');
+      return;
+    }
+    UI.sheet({
+      title: 'Izvoz podataka',
+      body: '<div class="small muted" style="margin-bottom:8px">Kopiraj tekst i spremi ga gdje želiš. ' +
+        'Uvozom istog teksta vraćaš sve proizvode, kupovine i postavke.</div>' +
+        '<textarea id="ex-json" readonly rows="8" style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">' +
+        U.esc(json) + '</textarea>',
+      okText: 'Kopiraj',
+      focus: false,
+      onOk: function (sh) { copyFrom(U.el('#ex-json', sh)); return true; }
     });
   };
 
-  A['export'] = function () {
-    var blob = new Blob([Store.exportJSON()], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'spajza-' + U.today() + '.json';
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  A['import'] = function () {
+    UI.sheet({
+      title: 'Uvoz podataka',
+      body: '<button class="btn-block" data-act="import-file">Odaberi datoteku…</button>' +
+        '<div class="section-title">ili zalijepi izvezeni JSON</div>' +
+        '<textarea id="imp-json" rows="7" placeholder="{ …" style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace"></textarea>',
+      okText: 'Uvezi',
+      focus: false,
+      onOk: function (sh) {
+        var v = U.el('#imp-json', sh).value.trim();
+        if (!v) { UI.toast('Zalijepi podatke ili odaberi datoteku'); return true; }
+        try { Store.importJSON(v); UI.toast('Podaci uvezeni'); }
+        catch (e) { UI.toast('Neispravan JSON'); return true; }
+      }
+    });
   };
 
-  A['import'] = function () {
+  A['import-file'] = function () {
     var f = U.el('#importfile');
     f.onchange = function () {
       var file = f.files[0];
       if (!file) return;
       var r = new FileReader();
       r.onload = function () {
-        try { Store.importJSON(r.result); UI.toast('Podaci uvezeni'); }
+        try { Store.importJSON(r.result); UI.close(); UI.toast('Podaci uvezeni'); }
         catch (e) { UI.toast('Neispravna datoteka'); }
       };
       r.readAsText(file);

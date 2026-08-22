@@ -1,0 +1,2467 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f7a5a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥫</text></svg>">
+<title>Špajza</title>
+<style>
+/* Špajza — stilovi. Mobile-first, bez vanjskih ovisnosti. */
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --line: #e3e6ec;
+  --text: #16191f;
+  --muted: #6b7280;
+  --brand: #1f7a5a;
+  --brand-soft: #e4f3ec;
+  --warn: #b45309;
+  --warn-soft: #fdf2e2;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --accent: #3457d5;
+  --accent-soft: #e8edfd;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 6px 18px rgba(16, 24, 40, .06);
+  --nav-h: 62px;
+}
+
+/* Tamna tema: prati postavku sustava, osim kad je izričito odabrana svijetla,
+   a izričit odabir tamne teme (data-theme) uvijek pobjeđuje. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1115;
+    --surface: #171a20;
+    --surface-2: #1e222a;
+    --line: #2a2f39;
+    --text: #e9ecf1;
+    --muted: #9aa3b2;
+    --brand: #4dbd93;
+    --brand-soft: #14332a;
+    --warn: #e0a13a;
+    --warn-soft: #33280f;
+    --danger: #f0776a;
+    --danger-soft: #35191a;
+    --accent: #8aa4ff;
+    --accent-soft: #1b2340;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px rgba(0, 0, 0, .35);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --surface: #171a20;
+  --surface-2: #1e222a;
+  --line: #2a2f39;
+  --text: #e9ecf1;
+  --muted: #9aa3b2;
+  --brand: #4dbd93;
+  --brand-soft: #14332a;
+  --warn: #e0a13a;
+  --warn-soft: #33280f;
+  --danger: #f0776a;
+  --danger-soft: #35191a;
+  --accent: #8aa4ff;
+  --accent-soft: #1b2340;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+
+.app { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+
+/* ---------- zaglavlje ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0 10px;
+  margin-bottom: 12px;
+}
+.topbar .app { display: flex; align-items: center; gap: 10px; }
+.topbar h1 { font-size: 18px; margin: 0; letter-spacing: -.2px; }
+.topbar .sub { color: var(--muted); font-size: 12px; margin-top: 1px; }
+.brandmark {
+  width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+  display: grid; place-items: center; font-size: 18px;
+  background: var(--brand-soft); color: var(--brand);
+}
+.topbar .grow { flex: 1; }
+
+/* ---------- kartice ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card.tight { padding: 10px 12px; }
+.card h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: -.2px; }
+.card h2 .n { color: var(--muted); font-weight: 400; }
+.section-title {
+  font-size: 12px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--muted); margin: 18px 2px 8px; font-weight: 600;
+}
+.row { display: flex; align-items: center; gap: 10px; }
+.row.between { justify-content: space-between; }
+.row.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.tiny { font-size: 11.5px; }
+.strong { font-weight: 650; }
+.right { text-align: right; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden { display: none !important; }
+
+/* ---------- gumbi ---------- */
+button, .btn {
+  font: inherit; cursor: pointer; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+  padding: 9px 13px; transition: filter .12s ease, transform .06s ease;
+}
+button:active { transform: scale(.98); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+.btn-ghost { background: transparent; }
+.btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); background: transparent; }
+.btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 9px; }
+.btn-block { width: 100%; }
+.icon-btn {
+  width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+  border-radius: 9px; font-size: 16px;
+}
+
+/* ---------- polja ---------- */
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 1px; }
+label.field { display: block; margin-bottom: 10px; }
+label.field > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+/* ---------- segmentirani izbor ---------- */
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
+
+/* ---------- čipovi ---------- */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 13px 7px 10px; font-size: 13.5px; white-space: nowrap;
+}
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); flex: 0 0 auto; }
+.chip.out { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: var(--danger-soft); }
+.chip.out .dot { background: var(--danger); }
+.chip.soon { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: var(--warn-soft); }
+.chip.soon .dot { background: var(--warn); }
+.chip .plus { color: var(--muted); font-size: 15px; margin-left: 1px; }
+
+/* ---------- badge ---------- */
+.badge {
+  display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px;
+  border-radius: 999px; background: var(--surface-2); color: var(--muted);
+  border: 1px solid var(--line);
+}
+.badge.out { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.badge.soon { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.badge.ok { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
+.badge.extra { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+/* ---------- traka zalihe ---------- */
+.bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+.bar.is-low > i { background: var(--warn); }
+.bar.is-empty > i { background: var(--danger); }
+
+/* ---------- swipe kartice ---------- */
+.swipe-wrap { position: relative; margin-bottom: 8px; border-radius: 12px; overflow: hidden; }
+.swipe-bg {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 16px; font-size: 12.5px; font-weight: 600;
+  background: linear-gradient(90deg, var(--surface-2), var(--brand-soft));
+  color: var(--muted);
+}
+.swipe-bg .add { color: var(--brand); }
+.swipe-card {
+  position: relative; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 11px 12px; touch-action: pan-y; user-select: none;
+}
+.swipe-card.swiping { cursor: grabbing; }
+.swipe-card[data-swipe="right"] { border-color: var(--brand); }
+.swipe-card[data-swipe="left"] { border-color: var(--muted); }
+
+/* ---------- stavke liste ---------- */
+.item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.item.off { opacity: .45; }
+.item .name { font-weight: 550; }
+.check {
+  width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--line);
+  background: var(--surface); display: grid; place-items: center; padding: 0; flex: 0 0 auto;
+  font-size: 13px; color: transparent;
+}
+.check[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper button { width: 28px; height: 28px; padding: 0; border-radius: 8px; font-size: 15px; line-height: 1; }
+.stepper .qty { min-width: 62px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.price-input { width: 76px; text-align: right; padding: 6px 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* ---------- sažetak košarice ---------- */
+.totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+.total-box { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.total-box.best { background: var(--brand-soft); }
+.total-box .k { font-size: 11.5px; color: var(--muted); }
+.total-box .v { font-size: 19px; font-weight: 700; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+.total-box.best .v { color: var(--brand); }
+
+/* ---------- statistika ---------- */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--surface-2); border-radius: 12px; padding: 10px; text-align: center; }
+.stat .v { font-size: 17px; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.stat .k { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- grafovi ---------- */
+.chart { width: 100%; height: 150px; display: block; overflow: visible; }
+.chart .bar-r { fill: var(--brand); }
+.chart .bar-e { fill: var(--accent); }
+.chart .lbl { fill: var(--muted); font-size: 9px; }
+.chart .val { fill: var(--muted); font-size: 8.5px; }
+.catbar { display: grid; grid-template-columns: 116px 1fr 70px; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 13px; }
+.catbar .track { height: 9px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.catbar .track > i { display: block; height: 100%; background: var(--brand); }
+.catbar .amt { text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+
+/* ---------- navigacija ---------- */
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav .app { display: flex; padding: 0; }
+.nav button {
+  flex: 1; border: 0; background: transparent; border-radius: 0;
+  height: var(--nav-h); display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; color: var(--muted); font-size: 10.5px; position: relative;
+}
+.nav button .ic { font-size: 19px; line-height: 1; }
+.nav button[aria-current="page"] { color: var(--brand); font-weight: 650; }
+.nav .pill {
+  position: absolute; top: 8px; right: 50%; transform: translateX(20px);
+  background: var(--danger); color: #fff; font-size: 9.5px; font-weight: 700;
+  min-width: 16px; height: 16px; border-radius: 999px; display: grid; place-items: center; padding: 0 4px;
+}
+
+/* ---------- modal ---------- */
+.sheet-bd {
+  position: fixed; inset: 0; background: rgba(8, 10, 14, .45); z-index: 40;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+  background: var(--surface); width: 100%; max-width: 720px;
+  border-radius: 18px 18px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height: 88vh; overflow: auto; animation: up .2s ease;
+}
+@keyframes up { from { transform: translateY(24px); opacity: .6; } }
+.sheet h3 { margin: 0 0 12px; font-size: 16px; }
+.sheet .actions { display: flex; gap: 8px; margin-top: 14px; }
+.sheet .actions > * { flex: 1; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--nav-h) + 16px); z-index: 50;
+  background: var(--text); color: var(--bg); padding: 9px 15px; border-radius: 999px;
+  font-size: 13px; box-shadow: var(--shadow); animation: up .16s ease; max-width: 90vw;
+}
+
+.empty { text-align: center; color: var(--muted); padding: 26px 10px; }
+.empty .big { font-size: 30px; display: block; margin-bottom: 8px; }
+
+.list-reset { list-style: none; margin: 0; padding: 0; }
+.hint { background: var(--accent-soft); color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="app">
+    <div class="brandmark">🥫</div>
+    <div class="grow">
+      <h1 id="title">Špajza</h1>
+      <div class="sub" id="subtitle"></div>
+    </div>
+  </div>
+</header>
+
+<main class="app" id="view"></main>
+
+<nav class="nav" id="nav" aria-label="Glavna navigacija"></nav>
+<script>
+/* ==== js/util.js ==== */
+/* Špajza — pomoćne funkcije (datumi, brojevi, DOM) */
+(function (global) {
+  'use strict';
+
+  var DAY = 86400000;
+
+  function uid(prefix) {
+    return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+  }
+
+  /* --- datumi: radimo s ISO stringom "YYYY-MM-DD" kao kanonskim oblikom --- */
+  function toDate(v) {
+    if (v instanceof Date) return v;
+    var p = String(v).slice(0, 10).split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function iso(d) {
+    d = toDate(d);
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function today() {
+    var n = new Date();
+    return iso(new Date(n.getFullYear(), n.getMonth(), n.getDate()));
+  }
+  function addDays(v, n) {
+    var d = toDate(v);
+    return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + Math.round(n)));
+  }
+  function daysBetween(a, b) {
+    return Math.round((toDate(b) - toDate(a)) / DAY);
+  }
+  function ym(v) {
+    return String(v).slice(0, 7);
+  }
+  function ymLabel(v) {
+    var months = ['siječanj', 'veljača', 'ožujak', 'travanj', 'svibanj', 'lipanj',
+      'srpanj', 'kolovoz', 'rujan', 'listopad', 'studeni', 'prosinac'];
+    var p = String(v).split('-');
+    return months[+p[1] - 1] + ' ' + p[0];
+  }
+  function ymShort(v) {
+    var p = String(v).split('-');
+    return p[1] + '/' + p[0].slice(2);
+  }
+  function fmtDate(v) {
+    var d = toDate(v);
+    return d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear() + '.';
+  }
+  function relDays(n) {
+    if (n === null || n === undefined || !isFinite(n)) return '—';
+    n = Math.round(n);
+    if (n < -1) return 'nedostaje ' + Math.abs(n) + ' d';
+    if (n === -1) return 'nedostaje 1 d';
+    if (n === 0) return 'danas';
+    if (n === 1) return 'sutra';
+    return 'za ' + n + ' d';
+  }
+
+  /* --- brojevi --- */
+  function money(n, currency) {
+    if (!isFinite(n)) n = 0;
+    return n.toFixed(2).replace('.', ',') + ' ' + (currency || '€');
+  }
+  function qtyFmt(n, unit) {
+    if (!isFinite(n)) n = 0;
+    var s = Math.abs(n - Math.round(n)) < 0.001 ? String(Math.round(n)) : n.toFixed(2).replace(/0$/, '');
+    return s.replace('.', ',') + ' ' + (unit || '');
+  }
+  function clamp(n, lo, hi) {
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function round2(n) {
+    return Math.round(n * 100) / 100;
+  }
+  function sum(arr, pick) {
+    return arr.reduce(function (a, x) { return a + (pick ? pick(x) : x); }, 0);
+  }
+
+  /* --- DOM --- */
+  function el(sel, root) { return (root || document).querySelector(sel); }
+  function els(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function on(root, event, sel, handler) {
+    root.addEventListener(event, function (e) {
+      var t = e.target.closest(sel);
+      if (t && root.contains(t)) handler(e, t);
+    });
+  }
+
+  /* Swipe gesta: lijevo = odbaci, desno = dodaj. Radi mišem i dodirom. */
+  function attachSwipe(node, opts) {
+    var startX = 0, startY = 0, dx = 0, active = false, locked = false;
+    var THRESHOLD = 70;
+
+    node.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button, input, select, a')) return;
+      active = true; locked = false; dx = 0;
+      startX = e.clientX; startY = e.clientY;
+      node.setPointerCapture(e.pointerId);
+      node.classList.add('swiping');
+    });
+    node.addEventListener('pointermove', function (e) {
+      if (!active) return;
+      var mx = e.clientX - startX, my = e.clientY - startY;
+      if (!locked) {
+        if (Math.abs(my) > Math.abs(mx) && Math.abs(my) > 8) { active = false; reset(); return; }
+        if (Math.abs(mx) > 8) locked = true;
+      }
+      if (!locked) return;
+      dx = mx;
+      node.style.transform = 'translateX(' + dx + 'px)';
+      node.dataset.swipe = dx > THRESHOLD ? 'right' : (dx < -THRESHOLD ? 'left' : '');
+    });
+    function finish() {
+      if (!active) return;
+      active = false;
+      node.classList.remove('swiping');
+      if (dx > THRESHOLD && opts.onRight) { fly(1, opts.onRight); }
+      else if (dx < -THRESHOLD && opts.onLeft) { fly(-1, opts.onLeft); }
+      else reset();
+    }
+    function fly(dir, cb) {
+      node.style.transition = 'transform .18s ease, opacity .18s ease';
+      node.style.transform = 'translateX(' + (dir * 400) + 'px)';
+      node.style.opacity = '0';
+      setTimeout(cb, 150);
+    }
+    function reset() {
+      node.style.transition = 'transform .18s ease';
+      node.style.transform = '';
+      node.dataset.swipe = '';
+      setTimeout(function () { node.style.transition = ''; }, 200);
+    }
+    node.addEventListener('pointerup', finish);
+    node.addEventListener('pointercancel', function () { active = false; reset(); });
+  }
+
+  global.U = {
+    DAY: DAY, uid: uid, iso: iso, today: today, addDays: addDays, daysBetween: daysBetween,
+    toDate: toDate, ym: ym, ymLabel: ymLabel, ymShort: ymShort, fmtDate: fmtDate, relDays: relDays,
+    money: money, qtyFmt: qtyFmt, clamp: clamp, round2: round2, sum: sum,
+    el: el, els: els, esc: esc, on: on, attachSwipe: attachSwipe
+  };
+})(window);
+
+/* ==== js/catalog.js ==== */
+/* Špajza — polazni katalog namirnica.
+   cycle = koliko dana jedno pakiranje traje dvočlanom kućanstvu (polazna procjena
+           dok aplikacija ne nauči stvarnu potrošnju iz kupovina)
+   price = orijentacijska cijena po mjernoj jedinici (EUR) */
+(function (global) {
+  'use strict';
+
+  var CATEGORIES = [
+    { id: 'mlijecno', name: 'Mliječno i jaja', icon: '🥛' },
+    { id: 'meso', name: 'Meso i riba', icon: '🍗' },
+    { id: 'voce', name: 'Voće i povrće', icon: '🥕' },
+    { id: 'pekara', name: 'Pekara', icon: '🍞' },
+    { id: 'osnovno', name: 'Osnovne namirnice', icon: '🍚' },
+    { id: 'smrznuto', name: 'Smrznuto', icon: '🧊' },
+    { id: 'grickalice', name: 'Slatko i slano', icon: '🍫' },
+    { id: 'pice', name: 'Piće', icon: '🧃' },
+    { id: 'higijena', name: 'Higijena', icon: '🧴' },
+    { id: 'kucanstvo', name: 'Kućanstvo', icon: '🧽' }
+  ];
+
+  var CATALOG = [
+    // mliječno
+    { name: 'Mlijeko 1 l', cat: 'mlijecno', unit: 'kom', pack: 2, cycle: 4, price: 1.09 },
+    { name: 'Jogurt 1 kg', cat: 'mlijecno', unit: 'kom', pack: 1, cycle: 6, price: 1.99 },
+    { name: 'Jaja 10 kom', cat: 'mlijecno', unit: 'pak', pack: 1, cycle: 9, price: 2.79 },
+    { name: 'Maslac 250 g', cat: 'mlijecno', unit: 'kom', pack: 1, cycle: 18, price: 3.29 },
+    { name: 'Sir gauda', cat: 'mlijecno', unit: 'kg', pack: 0.3, cycle: 12, price: 9.90 },
+    { name: 'Svježi sir', cat: 'mlijecno', unit: 'kom', pack: 1, cycle: 8, price: 1.85 },
+    { name: 'Vrhnje za kuhanje', cat: 'mlijecno', unit: 'kom', pack: 1, cycle: 14, price: 1.35 },
+    // meso i riba
+    { name: 'Pileća prsa', cat: 'meso', unit: 'kg', pack: 0.8, cycle: 7, price: 7.49 },
+    { name: 'Mljeveno meso', cat: 'meso', unit: 'kg', pack: 0.5, cycle: 10, price: 8.90 },
+    { name: 'Svinjski odrezak', cat: 'meso', unit: 'kg', pack: 0.6, cycle: 12, price: 7.90 },
+    { name: 'Šunka narezak', cat: 'meso', unit: 'kg', pack: 0.2, cycle: 7, price: 12.90 },
+    { name: 'Tuna konzerva', cat: 'meso', unit: 'kom', pack: 3, cycle: 20, price: 1.49 },
+    { name: 'Riba smrznuta', cat: 'meso', unit: 'kg', pack: 0.4, cycle: 21, price: 9.50 },
+    // voće i povrće
+    { name: 'Banane', cat: 'voce', unit: 'kg', pack: 1, cycle: 6, price: 1.49 },
+    { name: 'Jabuke', cat: 'voce', unit: 'kg', pack: 1.5, cycle: 8, price: 1.69 },
+    { name: 'Limun', cat: 'voce', unit: 'kg', pack: 0.5, cycle: 14, price: 2.49 },
+    { name: 'Krumpir', cat: 'voce', unit: 'kg', pack: 3, cycle: 16, price: 0.99 },
+    { name: 'Luk', cat: 'voce', unit: 'kg', pack: 1, cycle: 18, price: 1.19 },
+    { name: 'Češnjak', cat: 'voce', unit: 'kom', pack: 2, cycle: 25, price: 0.79 },
+    { name: 'Rajčica', cat: 'voce', unit: 'kg', pack: 1, cycle: 6, price: 2.29 },
+    { name: 'Krastavac', cat: 'voce', unit: 'kom', pack: 2, cycle: 6, price: 0.89 },
+    { name: 'Mrkva', cat: 'voce', unit: 'kg', pack: 1, cycle: 12, price: 1.09 },
+    { name: 'Salata', cat: 'voce', unit: 'kom', pack: 1, cycle: 5, price: 1.29 },
+    { name: 'Paprika', cat: 'voce', unit: 'kg', pack: 0.5, cycle: 8, price: 2.99 },
+    // pekara
+    { name: 'Kruh', cat: 'pekara', unit: 'kom', pack: 1, cycle: 2, price: 1.29 },
+    { name: 'Peciva', cat: 'pekara', unit: 'kom', pack: 4, cycle: 4, price: 0.45 },
+    { name: 'Tost kruh', cat: 'pekara', unit: 'kom', pack: 1, cycle: 8, price: 1.79 },
+    // osnovne
+    { name: 'Tjestenina', cat: 'osnovno', unit: 'pak', pack: 2, cycle: 10, price: 1.19 },
+    { name: 'Riža', cat: 'osnovno', unit: 'kg', pack: 1, cycle: 24, price: 1.99 },
+    { name: 'Brašno', cat: 'osnovno', unit: 'kg', pack: 1, cycle: 28, price: 0.99 },
+    { name: 'Šećer', cat: 'osnovno', unit: 'kg', pack: 1, cycle: 35, price: 1.29 },
+    { name: 'Sol', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 90, price: 0.69 },
+    { name: 'Ulje suncokretovo 1 l', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 20, price: 1.89 },
+    { name: 'Maslinovo ulje', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 60, price: 8.90 },
+    { name: 'Ocat', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 70, price: 0.99 },
+    { name: 'Pasirana rajčica', cat: 'osnovno', unit: 'kom', pack: 2, cycle: 12, price: 1.09 },
+    { name: 'Kava mljevena', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 16, price: 4.49 },
+    { name: 'Čaj', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 45, price: 2.19 },
+    { name: 'Med', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 60, price: 6.90 },
+    { name: 'Zobene pahuljice', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 21, price: 1.59 },
+    { name: 'Grah/leća', cat: 'osnovno', unit: 'kom', pack: 1, cycle: 30, price: 1.99 },
+    // smrznuto
+    { name: 'Smrznuto povrće', cat: 'smrznuto', unit: 'kom', pack: 2, cycle: 14, price: 1.79 },
+    { name: 'Pomfrit smrznuti', cat: 'smrznuto', unit: 'kom', pack: 1, cycle: 21, price: 2.29 },
+    { name: 'Sladoled', cat: 'smrznuto', unit: 'kom', pack: 1, cycle: 18, price: 3.49 },
+    // slatko i slano
+    { name: 'Čokolada', cat: 'grickalice', unit: 'kom', pack: 2, cycle: 8, price: 1.59 },
+    { name: 'Keksi', cat: 'grickalice', unit: 'kom', pack: 2, cycle: 10, price: 1.29 },
+    { name: 'Čips', cat: 'grickalice', unit: 'kom', pack: 1, cycle: 12, price: 1.99 },
+    { name: 'Kikiriki/orašasti', cat: 'grickalice', unit: 'kom', pack: 1, cycle: 16, price: 2.79 },
+    // piće
+    { name: 'Voda 1,5 l', cat: 'pice', unit: 'kom', pack: 6, cycle: 8, price: 0.59 },
+    { name: 'Sok 1 l', cat: 'pice', unit: 'kom', pack: 2, cycle: 9, price: 1.39 },
+    { name: 'Pivo 0,5 l', cat: 'pice', unit: 'kom', pack: 6, cycle: 12, price: 1.19 },
+    { name: 'Vino', cat: 'pice', unit: 'kom', pack: 1, cycle: 20, price: 5.90 },
+    { name: 'Mineralna voda', cat: 'pice', unit: 'kom', pack: 6, cycle: 12, price: 0.69 },
+    // higijena
+    { name: 'Toaletni papir 10/1', cat: 'higijena', unit: 'pak', pack: 1, cycle: 24, price: 4.49 },
+    { name: 'Pasta za zube', cat: 'higijena', unit: 'kom', pack: 1, cycle: 40, price: 2.49 },
+    { name: 'Šampon', cat: 'higijena', unit: 'kom', pack: 1, cycle: 45, price: 3.49 },
+    { name: 'Gel za tuširanje', cat: 'higijena', unit: 'kom', pack: 1, cycle: 30, price: 2.79 },
+    { name: 'Sapun za ruke', cat: 'higijena', unit: 'kom', pack: 1, cycle: 40, price: 1.99 },
+    { name: 'Papirnati ručnici', cat: 'higijena', unit: 'pak', pack: 1, cycle: 20, price: 2.29 },
+    // kućanstvo
+    { name: 'Deterdžent za rublje', cat: 'kucanstvo', unit: 'kom', pack: 1, cycle: 45, price: 7.90 },
+    { name: 'Omekšivač', cat: 'kucanstvo', unit: 'kom', pack: 1, cycle: 50, price: 3.29 },
+    { name: 'Deterdžent za suđe', cat: 'kucanstvo', unit: 'kom', pack: 1, cycle: 35, price: 2.19 },
+    { name: 'Tablete za perilicu', cat: 'kucanstvo', unit: 'pak', pack: 1, cycle: 50, price: 8.90 },
+    { name: 'Vrećice za smeće', cat: 'kucanstvo', unit: 'pak', pack: 1, cycle: 30, price: 2.49 },
+    { name: 'Spužve za suđe', cat: 'kucanstvo', unit: 'pak', pack: 1, cycle: 40, price: 1.49 },
+    { name: 'Alu folija / papir za pečenje', cat: 'kucanstvo', unit: 'kom', pack: 1, cycle: 60, price: 1.99 }
+  ];
+
+  function catName(id) {
+    var c = CATEGORIES.filter(function (x) { return x.id === id; })[0];
+    return c ? c.name : 'Ostalo';
+  }
+  function catIcon(id) {
+    var c = CATEGORIES.filter(function (x) { return x.id === id; })[0];
+    return c ? c.icon : '🛒';
+  }
+  /* Pogodi kategoriju/jedinicu za ručno upisan naziv iz kataloga. */
+  function guess(name) {
+    var n = String(name).toLowerCase().trim();
+    var hit = CATALOG.filter(function (p) {
+      var pn = p.name.toLowerCase();
+      return pn === n || pn.indexOf(n) === 0 || n.indexOf(pn.split(' ')[0]) === 0;
+    })[0];
+    return hit || null;
+  }
+
+  global.CAT = {
+    CATEGORIES: CATEGORIES, CATALOG: CATALOG,
+    catName: catName, catIcon: catIcon, guess: guess
+  };
+})(window);
+
+/* ==== js/store.js ==== */
+/* Špajza — trajna pohrana stanja (localStorage) i osnovne operacije nad modelom. */
+(function (global) {
+  'use strict';
+
+  var KEY = 'spajza.state.v1';
+  var listeners = [];
+  var state = null;
+
+  function defaults() {
+    return {
+      version: 1,
+      createdAt: U.today(),
+      household: {
+        name: 'Moje kućanstvo',
+        adults: 2,
+        children: 0,
+        currency: '€',
+        reminderLeadDays: 3,   // koliko dana unaprijed javljamo da nešto ističe
+        coverDays: 0,          // 0 = nauči iz razmaka između kupovina
+        notifications: false
+      },
+      products: [],
+      purchases: [],
+      lists: [],
+      snoozed: {},             // productId -> ISO datum do kojeg ne predlažemo
+      onboarded: false
+    };
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      state = raw ? JSON.parse(raw) : defaults();
+    } catch (e) {
+      state = defaults();
+    }
+    // blaga migracija: nadopuni polja koja fale
+    var d = defaults();
+    Object.keys(d).forEach(function (k) { if (state[k] === undefined) state[k] = d[k]; });
+    Object.keys(d.household).forEach(function (k) {
+      if (state.household[k] === undefined) state.household[k] = d.household[k];
+    });
+    return state;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('Spremanje nije uspjelo:', e);
+    }
+  }
+
+  function on(fn) { listeners.push(fn); }
+  function emit() { listeners.forEach(function (f) { f(state); }); }
+  function update(fn) {
+    var r = fn(state);
+    save();
+    emit();
+    return r;
+  }
+
+  /* Ekvivalent odraslih ukućana — dijete troši oko 70 % odrasle porcije. */
+  function persons(h) {
+    h = h || state.household;
+    return Math.max(1, (+h.adults || 0) + 0.7 * (+h.children || 0));
+  }
+
+  /* ---------- proizvodi ---------- */
+  function products(includeArchived) {
+    return state.products.filter(function (p) { return includeArchived || !p.archived; });
+  }
+  function product(id) {
+    return state.products.filter(function (p) { return p.id === id; })[0] || null;
+  }
+  function findProductByName(name) {
+    var n = String(name).toLowerCase().trim();
+    return state.products.filter(function (p) { return p.name.toLowerCase() === n; })[0] || null;
+  }
+  function addProduct(data) {
+    return update(function (s) {
+      var existing = findProductByName(data.name);
+      if (existing) return existing;
+      var hint = CAT.guess(data.name);
+      var p = {
+        id: U.uid('p'),
+        name: String(data.name).trim(),
+        cat: data.cat || (hint && hint.cat) || 'osnovno',
+        unit: data.unit || (hint && hint.unit) || 'kom',
+        pack: +data.pack || (hint && hint.pack) || 1,
+        cycleHint: +data.cycleHint || (hint && hint.cycle) || 14,
+        priceHint: +data.priceHint || (hint && hint.price) || 0,
+        capacity: +data.capacity || 0,       // 0 = izračunaj iz povijesti
+        essential: !!data.essential,
+        archived: false,
+        createdAt: U.today()
+      };
+      s.products.push(p);
+      return p;
+    });
+  }
+  function updateProduct(id, patch) {
+    return update(function () {
+      var p = product(id);
+      if (p) Object.keys(patch).forEach(function (k) { p[k] = patch[k]; });
+      return p;
+    });
+  }
+  function removeProduct(id) {
+    update(function (s) {
+      s.products = s.products.filter(function (p) { return p.id !== id; });
+      s.purchases = s.purchases.filter(function (b) { return b.productId !== id; });
+      s.lists.forEach(function (l) {
+        l.items = l.items.filter(function (i) { return i.productId !== id; });
+      });
+    });
+  }
+
+  /* ---------- liste ---------- */
+  function lists() {
+    return state.lists.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  }
+  function list(id) {
+    return state.lists.filter(function (l) { return l.id === id; })[0] || null;
+  }
+  function activeList() {
+    return state.lists.filter(function (l) { return l.status === 'draft'; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0] || null;
+  }
+  function createList(opts) {
+    opts = opts || {};
+    return update(function (s) {
+      var l = {
+        id: U.uid('l'),
+        name: opts.name || 'Kupovina ' + U.fmtDate(U.today()),
+        date: opts.date || U.today(),
+        kind: opts.kind || 'regular',     // 'regular' = redovita, 'extra' = vanredna
+        status: 'draft',
+        items: [],
+        store: opts.store || '',
+        total: 0
+      };
+      s.lists.push(l);
+      return l;
+    });
+  }
+  function ensureActiveList() {
+    return activeList() || createList();
+  }
+  function addToList(listId, productId, qty) {
+    return update(function () {
+      var l = list(listId), p = product(productId);
+      if (!l || !p) return null;
+      var it = l.items.filter(function (i) { return i.productId === productId; })[0];
+      if (it) { it.qty = U.round2(it.qty + (qty || p.pack)); return it; }
+      it = { productId: productId, qty: U.round2(qty || p.pack), unitPrice: null, checked: true };
+      l.items.push(it);
+      return it;
+    });
+  }
+  function updateListItem(listId, productId, patch) {
+    update(function () {
+      var l = list(listId);
+      if (!l) return;
+      var it = l.items.filter(function (i) { return i.productId === productId; })[0];
+      if (it) Object.keys(patch).forEach(function (k) { it[k] = patch[k]; });
+    });
+  }
+  function removeFromList(listId, productId) {
+    update(function () {
+      var l = list(listId);
+      if (l) l.items = l.items.filter(function (i) { return i.productId !== productId; });
+    });
+  }
+  function removeList(id) {
+    update(function (s) {
+      s.lists = s.lists.filter(function (l) { return l.id !== id; });
+      s.purchases = s.purchases.filter(function (b) { return b.listId !== id; });
+    });
+  }
+
+  /* Zaključi listu: označene stavke postaju stvarne kupovine (uče potrošnju). */
+  function completeList(listId, dateOverride) {
+    return update(function (s) {
+      var l = list(listId);
+      if (!l || l.status === 'done') return null;
+      var date = dateOverride || U.today();
+      var pers = persons();
+      var total = 0;
+      l.items.forEach(function (it) {
+        if (!it.checked) return;
+        var p = product(it.productId);
+        if (!p) return;
+        var price = it.unitPrice !== null && it.unitPrice !== undefined && it.unitPrice !== ''
+          ? +it.unitPrice
+          : Engine.priceStats(it.productId).avg || p.priceHint || 0;
+        total += price * it.qty;
+        s.purchases.push({
+          id: U.uid('b'),
+          productId: it.productId,
+          listId: l.id,
+          date: date,
+          qty: U.round2(it.qty),
+          unitPrice: U.round2(price),
+          kind: l.kind,
+          persons: U.round2(pers)
+        });
+        delete s.snoozed[it.productId];
+      });
+      l.status = 'done';
+      l.date = date;
+      l.total = U.round2(total);
+      return l;
+    });
+  }
+
+  /* ---------- kupovine ---------- */
+  function purchases(productId) {
+    var all = state.purchases;
+    if (productId) all = all.filter(function (b) { return b.productId === productId; });
+    return all.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  }
+  function addPurchase(rec) {
+    return update(function (s) {
+      var b = {
+        id: U.uid('b'),
+        productId: rec.productId,
+        listId: rec.listId || null,
+        date: rec.date || U.today(),
+        qty: U.round2(+rec.qty || 0),
+        unitPrice: U.round2(+rec.unitPrice || 0),
+        kind: rec.kind || 'regular',
+        persons: +rec.persons || persons()
+      };
+      s.purchases.push(b);
+      return b;
+    });
+  }
+
+  function snooze(productId, days) {
+    update(function (s) { s.snoozed[productId] = U.addDays(U.today(), days || 7); });
+  }
+
+  /* ---------- uvoz / izvoz ---------- */
+  function exportJSON() { return JSON.stringify(state, null, 2); }
+  function importJSON(text) {
+    var parsed = JSON.parse(text);
+    if (!parsed || !Array.isArray(parsed.products)) throw new Error('Neispravna datoteka.');
+    state = parsed;
+    save();
+    load();
+    emit();
+  }
+  function reset() {
+    state = defaults();
+    save();
+    emit();
+  }
+
+  global.Store = {
+    load: load, save: save, on: on, update: update, get state() { return state; },
+    persons: persons,
+    products: products, product: product, addProduct: addProduct, updateProduct: updateProduct,
+    removeProduct: removeProduct, findProductByName: findProductByName,
+    lists: lists, list: list, activeList: activeList, createList: createList,
+    ensureActiveList: ensureActiveList, addToList: addToList, updateListItem: updateListItem,
+    removeFromList: removeFromList, removeList: removeList, completeList: completeList,
+    purchases: purchases, addPurchase: addPurchase, snooze: snooze,
+    exportJSON: exportJSON, importJSON: importJSON, reset: reset
+  };
+})(window);
+
+/* ==== js/engine.js ==== */
+/* Špajza — motor za učenje potrošnje, procjenu zaliha, cijena i izvještaje.
+
+   Ideja: svaka kupovina nekog proizvoda "traje" do sljedeće kupovine istog
+   proizvoda. Iz tih razmaka učimo dnevnu potrošnju po ekvivalentu ukućana,
+   pa je skaliramo na trenutnu veličinu kućanstva. Novije kupovine imaju veću
+   težinu (poluživot 120 dana), a vanredne kupovine manju (ne opisuju naviku). */
+(function (global) {
+  'use strict';
+
+  var HALFLIFE = 120;      // dana — koliko brzo stara opažanja gube na težini
+  var EXTRA_W = 0.35;      // težina vanredne kupovine pri učenju navike
+  var MAX_GAP = 400;       // dana — razmaci veći od ovoga se ignoriraju
+
+  /* Kupovine istog proizvoda istog dana tretiramo kao jedan događaj. */
+  function events(productId) {
+    var raw = Store.purchases(productId);
+    var out = [];
+    raw.forEach(function (b) {
+      var last = out[out.length - 1];
+      if (last && last.date === b.date) {
+        var totalQty = last.qty + b.qty;
+        last.unitPrice = totalQty ? (last.unitPrice * last.qty + b.unitPrice * b.qty) / totalQty : b.unitPrice;
+        last.qty = totalQty;
+        if (b.kind === 'extra') last.kind = last.kind === 'regular' ? 'mixed' : last.kind;
+      } else {
+        out.push({ date: b.date, qty: b.qty, unitPrice: b.unitPrice, kind: b.kind, persons: b.persons || 2 });
+      }
+    });
+    return out;
+  }
+
+  /* ---------- cijene ---------- */
+  function priceStats(productId) {
+    var p = Store.product(productId);
+    var ev = events(productId).filter(function (e) { return e.unitPrice > 0; });
+    if (!ev.length) {
+      var hint = p ? p.priceHint || 0 : 0;
+      return { avg: hint, min: hint ? U.round2(hint * 0.88) : 0, max: hint, last: hint, n: 0, estimated: true };
+    }
+    var prices = ev.map(function (e) { return e.unitPrice; });
+    // prosjek s naglaskom na novije cijene
+    var wSum = 0, wAvg = 0, today = U.today();
+    ev.forEach(function (e) {
+      var w = Math.pow(0.5, U.daysBetween(e.date, today) / 180);
+      wSum += w; wAvg += w * e.unitPrice;
+    });
+    return {
+      avg: U.round2(wSum ? wAvg / wSum : prices[prices.length - 1]),
+      min: U.round2(Math.min.apply(null, prices)),
+      max: U.round2(Math.max.apply(null, prices)),
+      last: U.round2(prices[prices.length - 1]),
+      n: prices.length,
+      estimated: false
+    };
+  }
+
+  /* ---------- potrošnja ---------- */
+  function consumption(productId) {
+    var p = Store.product(productId);
+    if (!p) return null;
+    var ev = events(productId);
+    var pers = Store.persons();
+    var today = U.today();
+    var rates = [], weights = [];
+
+    for (var i = 0; i < ev.length - 1; i++) {
+      var gap = U.daysBetween(ev[i].date, ev[i + 1].date);
+      if (gap < 1 || gap > MAX_GAP) continue;
+      var perPerson = (ev[i].qty / gap) / (ev[i].persons || pers);
+      var age = U.daysBetween(ev[i + 1].date, today);
+      var w = Math.pow(0.5, Math.max(0, age) / HALFLIFE) * (ev[i].kind === 'regular' ? 1 : EXTRA_W);
+      rates.push(perPerson);
+      weights.push(w);
+    }
+
+    var learned = rates.length > 0 && U.sum(weights) > 0.05;
+    var ratePerPerson;
+    if (learned) {
+      ratePerPerson = U.sum(rates.map(function (r, k) { return r * weights[k]; })) / U.sum(weights);
+    } else {
+      // polazna procjena iz kataloga: jedno pakiranje traje `cycleHint` dana dvočlanom kućanstvu
+      ratePerPerson = p.pack / Math.max(1, p.cycleHint) / 2;
+    }
+    var rate = Math.max(1e-6, ratePerPerson * pers);
+
+    // koliko su opažanja usklađena (manji rasap = veće povjerenje)
+    var cv = null;
+    if (rates.length >= 2) {
+      var mean = U.sum(rates) / rates.length;
+      var varr = U.sum(rates.map(function (r) { return (r - mean) * (r - mean); })) / rates.length;
+      cv = mean > 0 ? Math.sqrt(varr) / mean : null;
+    }
+    var confidence = !learned ? 'procjena'
+      : rates.length >= 4 && cv !== null && cv < 0.45 ? 'visoka'
+        : rates.length >= 3 ? 'srednja' : 'niska';
+
+    var st = stockAt(ev, rate, today);
+    var capacity = capacityOf(p, ev);
+    var daysLeft = st > 0 ? st / rate : (ev.length ? -U.daysBetween(outDateOf(ev, rate), today) : null);
+
+    return {
+      product: p,
+      rate: rate,                                   // jedinica dnevno, trenutno kućanstvo
+      ratePerPerson: ratePerPerson,
+      perMonth: rate * 30.4,
+      packCycle: p.pack / rate,                     // koliko dana traje jedno pakiranje
+      n: ev.length,
+      intervals: rates.length,
+      learned: learned,
+      confidence: confidence,
+      cv: cv,
+      last: ev.length ? ev[ev.length - 1] : null,
+      first: ev.length ? ev[0] : null,
+      stock: U.round2(st),
+      capacity: capacity,
+      fill: capacity ? U.clamp(st / capacity, 0, 1) : 0,
+      daysLeft: daysLeft === null ? null : Math.round(daysLeft * 10) / 10,
+      outDate: ev.length ? U.addDays(today, daysLeft || 0) : null
+    };
+  }
+
+  /* Simulacija zalihe kroz povijest: svaka kupovina puni, vrijeme prazni. */
+  function stockAt(ev, rate, when) {
+    if (!ev.length) return 0;
+    var stock = 0, prev = ev[0].date;
+    ev.forEach(function (e) {
+      stock = Math.max(0, stock - rate * U.daysBetween(prev, e.date)) + e.qty;
+      prev = e.date;
+    });
+    return Math.max(0, stock - rate * Math.max(0, U.daysBetween(prev, when)));
+  }
+  function outDateOf(ev, rate) {
+    if (!ev.length) return null;
+    var last = ev[ev.length - 1];
+    return U.addDays(last.date, last.qty / rate);
+  }
+
+  /* Kapacitet skladišta: ručno zadan, inače najveća viđena zaliha uvećana za rezervu. */
+  function capacityOf(p, ev) {
+    if (p.capacity > 0) return p.capacity;
+    var maxQty = ev.length ? Math.max.apply(null, ev.map(function (e) { return e.qty; })) : p.pack;
+    return U.round2(Math.max(p.pack, maxQty) * 2);
+  }
+
+  /* ---------- ritam kupovine ---------- */
+  function tripInterval() {
+    var done = Store.state.lists
+      .filter(function (l) { return l.status === 'done' && l.kind === 'regular'; })
+      .map(function (l) { return l.date; })
+      .sort();
+    if (done.length < 2) return 7;
+    var gaps = [];
+    for (var i = 1; i < done.length; i++) {
+      var g = U.daysBetween(done[i - 1], done[i]);
+      if (g >= 1 && g <= 60) gaps.push(g);
+    }
+    if (!gaps.length) return 7;
+    gaps.sort(function (a, b) { return a - b; });
+    return gaps[Math.floor(gaps.length / 2)];
+  }
+  function coverDays() {
+    var h = Store.state.household;
+    if (h.coverDays > 0) return h.coverDays;
+    return U.clamp(Math.round(tripInterval() * 1.3), 4, 21);
+  }
+  function nextTripDate() {
+    var done = Store.state.lists
+      .filter(function (l) { return l.status === 'done'; })
+      .map(function (l) { return l.date; }).sort();
+    if (!done.length) return null;
+    return U.addDays(done[done.length - 1], tripInterval());
+  }
+
+  /* ---------- prijedlozi ---------- */
+  function suggestedQty(cons) {
+    var p = cons.product;
+    var horizon = coverDays() + Store.state.household.reminderLeadDays;
+    var need = cons.rate * horizon - cons.stock;
+    var packs = Math.max(1, Math.ceil(need / p.pack));
+    var qty = packs * p.pack;
+    var room = Math.max(p.pack, cons.capacity - cons.stock);
+    return U.round2(Math.min(qty, room));
+  }
+
+  function suggestions(opts) {
+    opts = opts || {};
+    var today = U.today();
+    var lead = Store.state.household.reminderLeadDays;
+    var horizon = coverDays() + lead;
+    var active = Store.activeList();
+    var onList = {};
+    if (active) active.items.forEach(function (i) { onList[i.productId] = true; });
+
+    var out = [];
+    Store.products().forEach(function (p) {
+      var snoozeUntil = Store.state.snoozed[p.id];
+      if (!opts.all && snoozeUntil && snoozeUntil > today) return;
+      if (!opts.includeListed && onList[p.id]) return;
+      var c = consumption(p.id);
+      if (!c) return;
+      if (!c.n && !p.essential) return;               // bez ijedne kupovine ne nagađamo
+      var dl = c.daysLeft === null ? 0 : c.daysLeft;
+      if (!opts.all && dl > horizon) return;
+
+      var status = dl <= 0 ? 'out' : (dl <= lead ? 'soon' : 'plan');
+      var ps = priceStats(p.id);
+      var qty = suggestedQty(c);
+      out.push({
+        product: p, cons: c, price: ps, qty: qty, status: status,
+        daysLeft: dl,
+        urgency: (horizon - dl) / horizon + (p.essential ? 0.15 : 0) +
+          (c.confidence === 'visoka' ? 0.05 : 0),
+        estCost: U.round2(qty * (ps.avg || p.priceHint || 0))
+      });
+    });
+    out.sort(function (a, b) { return b.urgency - a.urgency; });
+    return out;
+  }
+
+  /* Proizvodi koje smo prije kupovali, a sad nisu hitni — za "slajdanje" i čipove. */
+  function recentlyBought(limit) {
+    var seen = {}, out = [];
+    Store.purchases().slice().reverse().forEach(function (b) {
+      if (seen[b.productId]) return;
+      seen[b.productId] = true;
+      var p = Store.product(b.productId);
+      if (!p || p.archived) return;
+      out.push({ product: p, lastDate: b.date, cons: consumption(p.id) });
+    });
+    return limit ? out.slice(0, limit) : out;
+  }
+
+  /* ---------- košarica ---------- */
+  function basket(items) {
+    var avg = 0, min = 0, max = 0, unknown = 0;
+    (items || []).forEach(function (it) {
+      var p = Store.product(it.productId);
+      if (!p) return;
+      var ps = priceStats(it.productId);
+      var unit = it.unitPrice !== null && it.unitPrice !== undefined && it.unitPrice !== ''
+        ? +it.unitPrice : ps.avg;
+      if (!unit) unknown++;
+      avg += it.qty * (unit || 0);
+      min += it.qty * (ps.min || unit || 0);
+      max += it.qty * (ps.max || unit || 0);
+    });
+    return {
+      avg: U.round2(avg), min: U.round2(min), max: U.round2(max),
+      savings: U.round2(avg - min), unknown: unknown
+    };
+  }
+
+  /* ---------- izvještaji ---------- */
+  function monthKeys(n) {
+    var keys = [], d = new Date();
+    for (var i = n - 1; i >= 0; i--) {
+      var x = new Date(d.getFullYear(), d.getMonth() - i, 1);
+      keys.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'));
+    }
+    return keys;
+  }
+
+  function report(ymKey) {
+    var all = Store.purchases().filter(function (b) { return U.ym(b.date) === ymKey; });
+    var total = 0, regular = 0, extra = 0, minTotal = 0;
+    var byCat = {}, byProd = {}, trips = {};
+
+    all.forEach(function (b) {
+      var p = Store.product(b.productId);
+      if (!p) return;
+      var line = b.qty * b.unitPrice;
+      total += line;
+      if (b.kind === 'extra') extra += line; else regular += line;
+      minTotal += b.qty * (priceStats(b.productId).min || b.unitPrice);
+      byCat[p.cat] = (byCat[p.cat] || 0) + line;
+      if (!byProd[p.id]) byProd[p.id] = { product: p, spent: 0, qty: 0, times: 0 };
+      byProd[p.id].spent += line;
+      byProd[p.id].qty += b.qty;
+      byProd[p.id].times++;
+      trips[b.listId || b.date] = true;
+    });
+
+    var tripCount = Object.keys(trips).length;
+    var pers = Store.persons();
+    var cats = Object.keys(byCat).map(function (k) {
+      return { cat: k, name: CAT.catName(k), icon: CAT.catIcon(k), spent: U.round2(byCat[k]) };
+    }).sort(function (a, b) { return b.spent - a.spent; });
+    var top = Object.keys(byProd).map(function (k) { return byProd[k]; })
+      .sort(function (a, b) { return b.spent - a.spent; });
+
+    return {
+      ym: ymKey,
+      label: U.ymLabel(ymKey + '-01'),
+      total: U.round2(total),
+      regular: U.round2(regular),
+      extra: U.round2(extra),
+      minTotal: U.round2(minTotal),
+      savings: U.round2(total - minTotal),
+      trips: tripCount,
+      avgTrip: tripCount ? U.round2(total / tripCount) : 0,
+      perPerson: U.round2(total / pers),
+      perDay: U.round2(total / 30.4),
+      items: all.length,
+      categories: cats,
+      top: top
+    };
+  }
+
+  function series(n) {
+    return monthKeys(n || 12).map(function (k) {
+      var r = report(k);
+      return { ym: k, label: U.ymShort(k + '-01'), total: r.total, regular: r.regular, extra: r.extra };
+    });
+  }
+
+  /* Očekivani mjesečni trošak iz naučene potrošnje (neovisno o povijesti računa). */
+  function forecastMonthly() {
+    var total = 0;
+    Store.products().forEach(function (p) {
+      var c = consumption(p.id);
+      if (!c || !c.n) return;
+      total += c.perMonth * (priceStats(p.id).avg || p.priceHint || 0);
+    });
+    return U.round2(total);
+  }
+
+  global.Engine = {
+    events: events, priceStats: priceStats, consumption: consumption,
+    capacityOf: capacityOf, tripInterval: tripInterval, coverDays: coverDays,
+    nextTripDate: nextTripDate, suggestions: suggestions, suggestedQty: suggestedQty,
+    recentlyBought: recentlyBought, basket: basket, report: report, series: series,
+    monthKeys: monthKeys, forecastMonthly: forecastMonthly
+  };
+})(window);
+
+/* ==== js/demo.js ==== */
+/* Špajza — generator demo povijesti (5 mjeseci kupovina) da se odmah vidi
+   kako izgledaju prijedlozi, podsjetnici i izvještaji. */
+(function (global) {
+  'use strict';
+
+  function rng(seed) {
+    var s = seed || 42;
+    return function () {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+  }
+
+  var PICK = [
+    'Mlijeko 1 l', 'Jogurt 1 kg', 'Jaja 10 kom', 'Maslac 250 g', 'Sir gauda', 'Vrhnje za kuhanje',
+    'Pileća prsa', 'Mljeveno meso', 'Šunka narezak', 'Tuna konzerva',
+    'Banane', 'Jabuke', 'Krumpir', 'Luk', 'Rajčica', 'Mrkva', 'Salata', 'Paprika',
+    'Kruh', 'Peciva', 'Tost kruh',
+    'Tjestenina', 'Riža', 'Brašno', 'Šećer', 'Ulje suncokretovo 1 l', 'Pasirana rajčica',
+    'Kava mljevena', 'Zobene pahuljice',
+    'Smrznuto povrće', 'Čokolada', 'Keksi', 'Čips',
+    'Voda 1,5 l', 'Sok 1 l', 'Pivo 0,5 l',
+    'Toaletni papir 10/1', 'Pasta za zube', 'Šampon', 'Papirnati ručnici',
+    'Deterdžent za rublje', 'Deterdžent za suđe', 'Vrećice za smeće'
+  ];
+
+  var ESSENTIAL = { 'Mlijeko 1 l': 1, 'Kruh': 1, 'Jaja 10 kom': 1, 'Kava mljevena': 1, 'Toaletni papir 10/1': 1 };
+
+  function generate(months) {
+    var rand = rng(20260822);
+    var days = Math.round((months || 5) * 30.4);
+    var start = U.addDays(U.today(), -days);
+    var persons = Store.persons();
+
+    Store.update(function (s) {
+      s.products = [];
+      s.purchases = [];
+      s.lists = [];
+      s.snoozed = {};
+
+      var sim = [];
+      PICK.forEach(function (name) {
+        var c = CAT.CATALOG.filter(function (x) { return x.name === name; })[0];
+        if (!c) return;
+        var p = {
+          id: U.uid('p'), name: c.name, cat: c.cat, unit: c.unit, pack: c.pack,
+          cycleHint: c.cycle, priceHint: c.price, capacity: 0,
+          essential: !!ESSENTIAL[c.name], archived: false, createdAt: start
+        };
+        s.products.push(p);
+        // stvarna potrošnja kućanstva: katalog ±20 %, skalirano brojem ukućana
+        var rate = (c.pack / c.cycle / 2) * persons * (0.8 + rand() * 0.4);
+        sim.push({ p: p, rate: rate, stock: c.pack * (0.3 + rand() * 0.7) });
+      });
+
+      var date = start;
+      var prev = start;
+      var lastExtra = null;
+
+      while (U.daysBetween(date, U.today()) >= 0) {
+        var gap = 5 + Math.round(rand() * 4);           // kupovina svakih 5–9 dana
+        var next = U.addDays(date, gap);
+        // povremeno vanredna kupovina (gosti, roštilj), ali ne prečesto
+        var isExtra = rand() < 0.22 && (!lastExtra || U.daysBetween(lastExtra, date) > 26);
+        var list = {
+          id: U.uid('l'),
+          name: isExtra ? 'Vanredna kupovina' : 'Tjedna kupovina',
+          date: date,
+          kind: isExtra ? 'extra' : 'regular',
+          status: 'done',
+          items: [],
+          store: ['Konzum', 'Lidl', 'Plodine', 'Kaufland'][Math.floor(rand() * 4)],
+          total: 0
+        };
+        if (isExtra) lastExtra = date;
+
+        var total = 0;
+        sim.forEach(function (x) {
+          // potrošnja od prošle kupovine
+          x.stock = Math.max(0, x.stock - x.rate * U.daysBetween(prev, date));
+          var horizon = gap + 5;              // kupuje se s malom rezervom
+          var need = x.rate * horizon - x.stock;
+          var wantsExtra = isExtra && ['pice', 'grickalice', 'meso'].indexOf(x.p.cat) >= 0 && rand() < 0.65;
+          if (need <= 0 && !wantsExtra) return;
+          if (!wantsExtra && rand() < 0.06) return;      // ponekad se nešto zaboravi
+          var packs = Math.max(1, Math.ceil(need / x.p.pack)) + (wantsExtra ? 2 : 0);
+          var qty = U.round2(packs * x.p.pack);
+          var discount = rand() < 0.15 ? 0.80 + rand() * 0.12 : 1;   // povremena akcija
+          var price = U.round2(x.p.priceHint * (0.96 + rand() * 0.09) * discount);
+          x.stock += qty;
+          total += qty * price;
+          list.items.push({ productId: x.p.id, qty: qty, unitPrice: price, checked: true });
+          s.purchases.push({
+            id: U.uid('b'), productId: x.p.id, listId: list.id, date: date,
+            qty: qty, unitPrice: price, kind: list.kind, persons: U.round2(persons)
+          });
+        });
+
+        list.total = U.round2(total);
+        if (list.items.length) s.lists.push(list);
+        prev = date;
+        date = next;
+      }
+
+      s.onboarded = true;
+      return s;
+    });
+  }
+
+  global.Demo = { generate: generate };
+})(window);
+
+/* ==== js/ui.js ==== */
+/* Špajza — okvir sučelja: prikaz zaslona, dijalozi, obavijesti i mali widgeti. */
+(function (global) {
+  'use strict';
+
+  var screens = {};
+  var actions = {};
+  var current = 'home';
+  var root, navEl, titleEl, subEl;
+
+  /* ---------- osnovno ---------- */
+  function screen(name, def) { screens[name] = def; }
+  function go(name) {
+    if (!screens[name]) return;
+    if (screens[name].enter) screens[name].enter();
+    current = name;
+    try { localStorage.setItem('spajza.view', name); } catch (e) {}
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'auto' : 'auto' });
+  }
+
+  function render() {
+    var def = screens[current];
+    if (!def) return;
+    root.innerHTML = def.render();
+    titleEl.textContent = def.title || 'Špajza';
+    subEl.textContent = typeof def.sub === 'function' ? def.sub() : (def.sub || '');
+    if (def.mount) def.mount(root);
+    renderNav();
+  }
+
+  var NAV = [
+    { id: 'home', ic: '🏠', label: 'Danas' },
+    { id: 'list', ic: '🧾', label: 'Lista' },
+    { id: 'pantry', ic: '🥫', label: 'Špajza' },
+    { id: 'report', ic: '📊', label: 'Izvještaj' },
+    { id: 'settings', ic: '⚙️', label: 'Postavke' }
+  ];
+
+  function renderNav() {
+    var due = Engine.suggestions().filter(function (s) { return s.status !== 'plan'; }).length;
+    var active = Store.activeList();
+    var items = active ? active.items.length : 0;
+    navEl.innerHTML = '<div class="app">' + NAV.map(function (n) {
+      var pill = n.id === 'home' && due ? '<span class="pill">' + due + '</span>'
+        : n.id === 'list' && items ? '<span class="pill" style="background:var(--brand)">' + items + '</span>' : '';
+      return '<button data-act="nav" data-view="' + n.id + '"' +
+        (current === n.id ? ' aria-current="page"' : '') + '>' +
+        '<span class="ic">' + n.ic + '</span>' + n.label + pill + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- dijalog ---------- */
+  function sheet(opts) {
+    close();
+    var bd = document.createElement('div');
+    bd.className = 'sheet-bd';
+    bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<h3>' + U.esc(opts.title || '') + '</h3>' +
+      '<div class="sheet-body">' + (opts.body || '') + '</div>' +
+      (opts.actions === false ? '' : '<div class="actions">' +
+        '<button data-act="sheet-close" class="btn-ghost">' + U.esc(opts.cancelText || 'Zatvori') + '</button>' +
+        (opts.okText ? '<button data-act="sheet-ok" class="btn-primary">' + U.esc(opts.okText) + '</button>' : '') +
+        '</div>') +
+      '</div>';
+    bd.addEventListener('click', function (e) { if (e.target === bd) close(); });
+    document.body.appendChild(bd);
+    sheet._ok = opts.onOk || null;
+    if (opts.onMount) opts.onMount(bd.querySelector('.sheet'));
+    var first = bd.querySelector('input, select, textarea');
+    if (first && opts.focus !== false) setTimeout(function () { first.focus(); }, 60);
+    return bd;
+  }
+  function close() {
+    var bd = document.querySelector('.sheet-bd');
+    if (bd) bd.remove();
+    sheet._ok = null;
+  }
+  function confirmSheet(title, text, okText, onOk) {
+    sheet({
+      title: title,
+      body: '<p class="muted small" style="margin:0">' + U.esc(text) + '</p>',
+      okText: okText || 'Potvrdi',
+      cancelText: 'Odustani',
+      onOk: onOk
+    });
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var old = document.querySelector('.toast');
+    if (old) old.remove();
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, 2200);
+  }
+
+  /* ---------- widgeti ---------- */
+  function cur() { return Store.state.household.currency || '€'; }
+
+  function statusBadge(s) {
+    if (s.status === 'out') return '<span class="badge out">potrošeno</span>';
+    if (s.status === 'soon') return '<span class="badge soon">' + U.relDays(s.daysLeft) + '</span>';
+    return '<span class="badge">' + U.relDays(s.daysLeft) + '</span>';
+  }
+
+  function stockBar(cons) {
+    var pct = Math.round((cons.fill || 0) * 100);
+    var cls = pct <= 8 ? 'bar is-empty' : pct <= 30 ? 'bar is-low' : 'bar';
+    return '<div class="' + cls + '"><i style="width:' + U.clamp(pct, 2, 100) + '%"></i></div>';
+  }
+
+  function chip(s) {
+    return '<button class="chip ' + s.status + '" data-act="chip-add" data-id="' + s.product.id + '">' +
+      '<span class="dot"></span>' + U.esc(s.product.name) +
+      '<span class="tiny muted">' + U.qtyFmt(s.qty, s.product.unit) + '</span>' +
+      '<span class="plus">+</span></button>';
+  }
+
+  /* Jednostavan stupčasti graf (SVG, bez vanjskih biblioteka). */
+  function barChart(data) {
+    if (!data.length) return '';
+    var W = 340, H = 140, pad = 18, bw = (W - pad * 2) / data.length;
+    var max = Math.max.apply(null, data.map(function (d) { return d.total; })) || 1;
+    var bars = data.map(function (d, i) {
+      var x = pad + i * bw + bw * 0.16;
+      var w = bw * 0.68;
+      var hReg = (d.regular / max) * (H - 34);
+      var hExt = (d.extra / max) * (H - 34);
+      var yExt = H - 18 - hExt;
+      var yReg = yExt - hReg;
+      return '<rect class="bar-e" x="' + x.toFixed(1) + '" y="' + yExt.toFixed(1) + '" width="' + w.toFixed(1) +
+        '" height="' + Math.max(0, hExt).toFixed(1) + '" rx="2"></rect>' +
+        '<rect class="bar-r" x="' + x.toFixed(1) + '" y="' + yReg.toFixed(1) + '" width="' + w.toFixed(1) +
+        '" height="' + Math.max(0, hReg).toFixed(1) + '" rx="2"></rect>' +
+        '<text class="lbl" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + d.label + '</text>' +
+        (d.total > 0 ? '<text class="val" x="' + (x + w / 2).toFixed(1) + '" y="' + (yReg - 4).toFixed(1) +
+          '" text-anchor="middle">' + Math.round(d.total) + '</text>' : '');
+    }).join('');
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" ' +
+      'aria-label="Mjesečni trošak">' + bars + '</svg>';
+  }
+
+  /* ---------- obavijesti (podsjetnici) ---------- */
+  function maybeNotify() {
+    var h = Store.state.household;
+    if (!h.notifications || !('Notification' in window) || Notification.permission !== 'granted') return;
+    var key = 'spajza.notified';
+    try { if (localStorage.getItem(key) === U.today()) return; } catch (e) { return; }
+    var due = Engine.suggestions().filter(function (s) { return s.status !== 'plan'; });
+    if (!due.length) return;
+    var names = due.slice(0, 4).map(function (s) { return s.product.name; }).join(', ');
+    try {
+      new Notification('Špajza — vrijeme za nadopunu', {
+        body: due.length + ' ' + (due.length === 1 ? 'namirnica ističe' : 'namirnica ističe') + ': ' + names +
+          (due.length > 4 ? ' …' : ''),
+        tag: 'spajza-due'
+      });
+      localStorage.setItem(key, U.today());
+    } catch (e) { /* ignoriramo */ }
+  }
+
+  /* ---------- pokretanje ---------- */
+  function init() {
+    root = U.el('#view');
+    navEl = U.el('#nav');
+    titleEl = U.el('#title');
+    subEl = U.el('#subtitle');
+
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-act]');
+      if (!t) return;
+      var act = t.dataset.act;
+      if (act === 'nav') { go(t.dataset.view); return; }
+      if (act === 'sheet-close') { close(); return; }
+      if (act === 'sheet-ok') {
+        var fn = sheet._ok;
+        var bd = document.querySelector('.sheet-bd');
+        if (fn) { var keep = fn(bd ? bd.querySelector('.sheet') : null); if (keep === true) return; }
+        close();
+        return;
+      }
+      if (actions[act]) { e.preventDefault(); actions[act](t, e); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
+
+    Store.on(function () { render(); });
+
+    try { current = localStorage.getItem('spajza.view') || 'home'; } catch (e) {}
+    if (!screens[current]) current = 'home';
+    render();
+    maybeNotify();
+  }
+
+  global.UI = {
+    screen: screen, go: go, render: render, sheet: sheet, close: close,
+    confirm: confirmSheet, toast: toast, actions: actions, init: init,
+    chip: chip, stockBar: stockBar, statusBadge: statusBadge, barChart: barChart,
+    cur: cur, maybeNotify: maybeNotify,
+    get current() { return current; }
+  };
+})(window);
+
+/* ==== js/screens.js ==== */
+/* Špajza — zasloni: Danas, Lista, Špajza (zalihe), Izvještaj, Postavke. */
+(function (global) {
+  'use strict';
+
+  var A = UI.actions;
+  var filters = { pantry: '', pantrySort: 'urgency', reportYm: U.ym(U.today()) };
+
+  /* ============================================================ DANAS */
+
+  UI.screen('home', {
+    title: 'Špajza',
+    sub: function () {
+      var h = Store.state.household;
+      return h.name + ' · ' + h.adults + ' odrasl' + (h.adults === 1 ? 'a osoba' : 'e') +
+        (h.children ? ' + ' + h.children + ' dj.' : '');
+    },
+    render: function () {
+      var s = Store.state;
+      if (!s.products.length) return emptyStart();
+
+      var sugg = Engine.suggestions();
+      var due = sugg.filter(function (x) { return x.status !== 'plan'; });
+      var plan = sugg.filter(function (x) { return x.status === 'plan'; });
+      var active = Store.activeList();
+      var next = Engine.nextTripDate();
+      var forecast = Engine.forecastMonthly();
+      var out = [];
+
+      out.push('<div class="card">' +
+        '<div class="row between">' +
+          '<div><div class="small muted">Sljedeća kupovina (procjena)</div>' +
+          '<div style="font-size:20px;font-weight:700;letter-spacing:-.4px">' +
+            (next ? U.fmtDate(next) + ' <span class="muted small strong">' + U.relDays(U.daysBetween(U.today(), next)) + '</span>' : 'Kad ti odgovara') +
+          '</div></div>' +
+          '<button class="btn-primary btn-sm" data-act="open-list">Otvori listu</button>' +
+        '</div>' +
+        '<div class="stats" style="margin-top:12px">' +
+          stat(U.money(forecast, UI.cur()), 'očekivano/mjesec') +
+          stat(Engine.tripInterval() + ' d', 'ritam kupovine') +
+          stat(String(due.length), 'treba nadopuniti') +
+        '</div></div>');
+
+      if (due.length) {
+        out.push('<div class="section-title">Podsjetnici · ističe uskoro</div>');
+        out.push('<div class="card">' + due.slice(0, 8).map(function (x) {
+          return '<div class="item">' +
+            '<div class="grow">' +
+            '<div class="row between"><span class="name truncate">' + CAT.catIcon(x.product.cat) + ' ' +
+            U.esc(x.product.name) + '</span><span class="tiny muted nowrap">' + U.money(x.estCost, UI.cur()) + '</span></div>' +
+            '<div class="tiny muted truncate" style="margin-top:2px">' + UI.statusBadge(x) +
+            ' · zaliha ' + U.qtyFmt(x.cons.stock, x.product.unit) +
+            ' · troši ' + U.qtyFmt(U.round2(x.cons.perMonth), x.product.unit) + '/mj</div></div>' +
+            '<button class="btn-sm nowrap" data-act="chip-add" data-id="' + x.product.id + '">+ ' +
+            U.qtyFmt(x.qty, x.product.unit) + '</button>' +
+            '</div>';
+        }).join('') + '</div>');
+      } else {
+        out.push('<div class="card"><div class="row"><span style="font-size:22px">✅</span>' +
+          '<div class="grow small">Sve je popunjeno. Prvi proizvod ističe ' +
+          (sugg.length ? U.relDays(sugg[0].daysLeft) + ' (' + U.esc(sugg[0].product.name) + ')' : 'za dulje vrijeme') +
+          '.</div></div></div>');
+      }
+
+      if (plan.length) {
+        out.push('<div class="section-title">Dodaj jednim dodirom</div>');
+        out.push('<div class="chips">' + plan.slice(0, 12).map(UI.chip).join('') + '</div>');
+      }
+
+      if (active && active.items.length) {
+        var b = Engine.basket(active.items.filter(function (i) { return i.checked; }));
+        out.push('<div class="section-title">Lista u izradi</div>');
+        out.push('<div class="card"><div class="row between">' +
+          '<div><div class="strong">' + U.esc(active.name) + '</div>' +
+          '<div class="tiny muted">' + active.items.length + ' stavki · ' +
+          (active.kind === 'extra' ? '<span class="badge extra">vanredna</span>' : '<span class="badge">redovita</span>') + '</div></div>' +
+          '<div class="right"><div class="strong">' + U.money(b.avg, UI.cur()) + '</div>' +
+          '<div class="tiny muted">najniža ' + U.money(b.min, UI.cur()) + '</div></div>' +
+          '</div>' +
+          '<button class="btn-block btn-primary" style="margin-top:10px" data-act="open-list">Nastavi listu</button></div>');
+      }
+
+      out.push('<div class="section-title">Što sustav zna</div>');
+      out.push('<div class="card tight small muted">' +
+        'Praćeno proizvoda: <b class="strong" style="color:var(--text)">' + Store.products().length + '</b> · ' +
+        'zabilježenih kupovina: <b class="strong" style="color:var(--text)">' + Store.state.purchases.length + '</b> · ' +
+        'kupovina obavljeno: <b class="strong" style="color:var(--text)">' +
+        Store.state.lists.filter(function (l) { return l.status === 'done'; }).length + '</b>' +
+        '<div style="margin-top:6px">Potrošnja se računa po ekvivalentu ukućana (' + U.round2(Store.persons()) +
+        '), pa se prijedlozi mijenjaju kad se promijeni broj članova kućanstva.</div></div>');
+
+      return out.join('');
+    }
+  });
+
+  function stat(v, k) {
+    return '<div class="stat"><div class="v">' + v + '</div><div class="k">' + k + '</div></div>';
+  }
+
+  function emptyStart() {
+    return '<div class="card"><div class="empty"><span class="big">🛒</span>' +
+      '<div class="strong" style="color:var(--text);font-size:16px">Počnimo od prve liste</div>' +
+      '<p class="small">Dodaj namirnice ručno — nakon nekoliko kupovina Špajza sama nauči tvoj ritam ' +
+      'i predlagat će što ti treba, koliko i koliko će koštati.</p></div>' +
+      '<button class="btn-block btn-primary" data-act="open-list">Napravi prvu listu</button>' +
+      '<button class="btn-block" style="margin-top:8px" data-act="load-demo">Učitaj demo podatke (5 mjeseci)</button>' +
+      '</div>' +
+      '<div class="card"><h2>Kako radi</h2><ol class="small muted" style="margin:0;padding-left:18px;line-height:1.7">' +
+      '<li>Napraviš listu i označiš je kao kupljenu.</li>' +
+      '<li>Špajza pamti količine i razmake između kupovina.</li>' +
+      '<li>Sljedeći put predlaže proizvode kao čipove i kartice za slajdanje.</li>' +
+      '<li>Javlja kad nešto ističe i procjenjuje cijenu košarice.</li>' +
+      '<li>Na kraju mjeseca dobiješ izvještaj potrošnje.</li>' +
+      '</ol></div>';
+  }
+
+  /* ============================================================= LISTA */
+
+  UI.screen('list', {
+    title: 'Lista',
+    /* Otvaranje zaslona uvijek nudi listu spremnu za dopunu. */
+    enter: function () { if (!Store.activeList()) Store.createList(); },
+    sub: function () {
+      var l = Store.activeList();
+      return l ? U.fmtDate(l.date) + (l.store ? ' · ' + l.store : '') : 'nema aktivne liste';
+    },
+    render: function () {
+      var l = Store.activeList();
+      var out = [];
+      if (!l) {
+        out.push('<div class="card"><div class="empty"><span class="big">🧾</span>' +
+          '<div>Nema otvorene liste.</div></div>' +
+          '<button class="btn-block btn-primary" data-act="new-list">Nova lista</button></div>');
+        out.push(pastLists());
+        return out.join('');
+      }
+
+      out.push('<div class="card">' +
+        '<div class="row between" style="margin-bottom:10px">' +
+        '<div class="grow"><input value="' + U.esc(l.name) + '" data-change="list-name" style="font-weight:650;border:0;background:transparent;padding:0"></div>' +
+        '<button class="icon-btn" data-act="list-menu" title="Više">⋯</button></div>' +
+        '<div class="grid2">' +
+        '<label class="field"><span>Datum</span><input type="date" value="' + l.date + '" data-change="list-date"></label>' +
+        '<label class="field"><span>Trgovina</span><input value="' + U.esc(l.store || '') + '" placeholder="npr. Lidl" data-change="list-store"></label>' +
+        '</div>' +
+        '<div class="row between">' +
+        '<div class="seg" role="group" aria-label="Vrsta kupovine">' +
+        '<button data-act="list-kind" data-kind="regular" aria-pressed="' + (l.kind === 'regular') + '">Redovita</button>' +
+        '<button data-act="list-kind" data-kind="extra" aria-pressed="' + (l.kind === 'extra') + '">Vanredna</button>' +
+        '</div>' +
+        '<span class="tiny muted right">' + (l.kind === 'extra'
+          ? 'ne mijenja naučene navike' : 'uči tvoju potrošnju') + '</span>' +
+        '</div></div>');
+
+      var sugg = Engine.suggestions();
+      if (sugg.length) {
+        out.push('<div class="section-title">Prijedlozi · povuci desno za dodavanje</div>');
+        out.push('<div id="swipes">' + sugg.slice(0, 6).map(function (x) {
+          return '<div class="swipe-wrap">' +
+            '<div class="swipe-bg"><span class="add">→ dodaj</span><span>preskoči ←</span></div>' +
+            '<div class="swipe-card" data-id="' + x.product.id + '" data-qty="' + x.qty + '">' +
+            '<div class="row">' +
+            '<div class="grow">' +
+            '<div class="row between"><span class="name truncate">' + CAT.catIcon(x.product.cat) + ' ' +
+            U.esc(x.product.name) + '</span><span class="tiny muted nowrap">' + U.money(x.estCost, UI.cur()) + '</span></div>' +
+            '<div class="tiny muted truncate" style="margin-top:3px">' + UI.statusBadge(x) +
+            ' · predlažem ' + U.qtyFmt(x.qty, x.product.unit) + '</div>' +
+            '<div style="margin:7px 0 5px">' + UI.stockBar(x.cons) + '</div>' +
+            '<div class="tiny muted truncate">zaliha ' + U.qtyFmt(x.cons.stock, x.product.unit) +
+            ' od ' + U.qtyFmt(x.cons.capacity, x.product.unit) + ' · pouzdanost: ' + x.cons.confidence + '</div></div>' +
+            '<div style="display:grid;gap:6px;flex:0 0 auto">' +
+            '<button class="btn-sm btn-primary" data-act="chip-add" data-id="' + x.product.id + '">Dodaj</button>' +
+            '<button class="btn-sm" data-act="snooze" data-id="' + x.product.id + '">Ne treba</button></div>' +
+            '</div></div></div>';
+        }).join('') + '</div>');
+      }
+
+      var onList = {};
+      l.items.forEach(function (i) { onList[i.productId] = true; });
+      var recent = Engine.recentlyBought(30).filter(function (r) { return !onList[r.product.id]; });
+      if (recent.length) {
+        out.push('<div class="section-title">Već kupovano</div>');
+        out.push('<div class="chips">' + recent.slice(0, 18).map(function (r) {
+          return '<button class="chip" data-act="chip-add" data-id="' + r.product.id + '">' +
+            '<span class="dot" style="background:var(--muted)"></span>' + U.esc(r.product.name) +
+            '<span class="plus">+</span></button>';
+        }).join('') + '</div>');
+      }
+
+      out.push('<div class="card"><div class="row">' +
+        '<input id="addname" class="grow" list="catalog" placeholder="Dodaj namirnicu…" data-act="noop">' +
+        '<button class="btn-primary" data-act="add-named">Dodaj</button></div>' +
+        '<div class="tiny muted" style="margin-top:6px">Novi naziv automatski postaje praćeni proizvod.</div>' +
+        datalist() + '</div>');
+
+      out.push(listItemsCard(l));
+      out.push(pastLists());
+      return out.join('');
+    },
+    mount: function (root) {
+      U.els('.swipe-card', root).forEach(function (node) {
+        var id = node.dataset.id;
+        U.attachSwipe(node, {
+          onRight: function () { addToActive(id, +node.dataset.qty); },
+          onLeft: function () { Store.snooze(id, 7); UI.toast('Preskočeno na 7 dana'); }
+        });
+      });
+    }
+  });
+
+  function datalist() {
+    var names = {};
+    Store.products().forEach(function (p) { names[p.name] = 1; });
+    CAT.CATALOG.forEach(function (c) { names[c.name] = 1; });
+    return '<datalist id="catalog">' + Object.keys(names).sort().map(function (n) {
+      return '<option value="' + U.esc(n) + '"></option>';
+    }).join('') + '</datalist>';
+  }
+
+  function listItemsCard(l) {
+    if (!l.items.length) {
+      return '<div class="card"><div class="empty small">Lista je prazna — dodaj prijedloge gore ili upiši namirnicu.</div></div>';
+    }
+    var checked = l.items.filter(function (i) { return i.checked; });
+    var b = Engine.basket(checked);
+    var byCat = {};
+    l.items.forEach(function (i) {
+      var p = Store.product(i.productId);
+      if (!p) return;
+      (byCat[p.cat] = byCat[p.cat] || []).push(i);
+    });
+
+    var body = Object.keys(byCat).sort(function (a, c) {
+      return CAT.catName(a).localeCompare(CAT.catName(c), 'hr');
+    }).map(function (catId) {
+      return '<div class="tiny muted" style="margin:10px 0 2px">' + CAT.catIcon(catId) + ' ' + CAT.catName(catId) + '</div>' +
+        byCat[catId].map(function (i) {
+          var p = Store.product(i.productId);
+          var c = Engine.consumption(p.id);
+          var ps = Engine.priceStats(p.id);
+          var unit = i.unitPrice !== null && i.unitPrice !== undefined && i.unitPrice !== '' ? +i.unitPrice : ps.avg;
+          var over = c && c.capacity && (c.stock + i.qty) > c.capacity * 1.02;
+          return '<div class="item' + (i.checked ? '' : ' off') + '">' +
+            '<button class="check" data-act="toggle-item" data-id="' + p.id + '" aria-pressed="' + !!i.checked + '">✓</button>' +
+            '<div class="grow"><div class="name truncate">' + U.esc(p.name) + '</div>' +
+            '<div class="tiny muted">' + U.money(unit || 0, UI.cur()) + '/' + p.unit +
+            (ps.n ? ' · najniža ' + U.money(ps.min, UI.cur()) : ' <span class="badge">procjena</span>') +
+            (over ? ' · <span style="color:var(--warn)">⚠ premašuje kapacitet špajze</span>' : '') +
+            '</div></div>' +
+            '<div class="stepper">' +
+            '<button data-act="qty" data-id="' + p.id + '" data-dir="-1">−</button>' +
+            '<span class="qty">' + U.qtyFmt(i.qty, p.unit) + '</span>' +
+            '<button data-act="qty" data-id="' + p.id + '" data-dir="1">+</button>' +
+            '</div>' +
+            '<input class="price-input" inputmode="decimal" value="' + (unit ? U.round2(unit) : '') +
+            '" data-change="item-price" data-id="' + p.id + '" aria-label="cijena po jedinici">' +
+            '<button class="icon-btn btn-ghost" data-act="del-item" data-id="' + p.id + '" title="Ukloni">✕</button>' +
+            '</div>';
+        }).join('');
+    }).join('');
+
+    return '<div class="card"><h2>Košarica <span class="n">· ' + checked.length + '/' + l.items.length + '</span></h2>' +
+      body +
+      '<div class="totals" style="margin-top:14px">' +
+      '<div class="total-box"><div class="k">Procjena (prosječne cijene)</div><div class="v">' + U.money(b.avg, UI.cur()) + '</div></div>' +
+      '<div class="total-box best"><div class="k">Najniža košarica (primjer)</div><div class="v">' + U.money(b.min, UI.cur()) + '</div></div>' +
+      '</div>' +
+      '<div class="tiny muted">Raspon zabilježenih cijena: ' + U.money(b.min, UI.cur()) + ' – ' + U.money(b.max, UI.cur()) +
+      (b.savings > 0.5 ? ' · uz najniže cijene uštedio bi <b>' + U.money(b.savings, UI.cur()) + '</b>' : '') +
+      (b.unknown ? ' · ' + b.unknown + ' stavki bez poznate cijene' : '') + '</div>' +
+      '<button class="btn-block btn-primary" style="margin-top:12px" data-act="complete-list">Označi kao kupljeno</button>' +
+      '</div>';
+  }
+
+  function pastLists() {
+    var done = Store.lists().filter(function (l) { return l.status === 'done'; });
+    if (!done.length) return '';
+    return '<div class="section-title">Prijašnje kupovine</div><div class="card">' +
+      done.slice(0, 12).map(function (l) {
+        return '<div class="item">' +
+          '<div class="grow"><div class="name truncate">' + U.esc(l.name) +
+          (l.kind === 'extra' ? ' <span class="badge extra">vanredna</span>' : '') + '</div>' +
+          '<div class="tiny muted">' + U.fmtDate(l.date) + ' · ' + l.items.length + ' stavki' +
+          (l.store ? ' · ' + U.esc(l.store) : '') + '</div></div>' +
+          '<div class="right nowrap"><div class="strong">' + U.money(l.total, UI.cur()) + '</div></div>' +
+          '<button class="btn-sm" data-act="repeat-list" data-id="' + l.id + '">Ponovi</button>' +
+          '</div>';
+      }).join('') + '</div>';
+  }
+
+  function addToActive(productId, qty) {
+    var l = Store.ensureActiveList();
+    var p = Store.product(productId);
+    Store.addToList(l.id, productId, qty);
+    UI.toast(p.name + ' dodano · ' + U.qtyFmt(qty || p.pack, p.unit));
+  }
+
+  /* =========================================================== ŠPAJZA */
+
+  UI.screen('pantry', {
+    title: 'Špajza',
+    sub: function () { return Store.products().length + ' praćenih proizvoda'; },
+    render: function () {
+      var items = Store.products().map(function (p) {
+        var c = Engine.consumption(p.id);
+        var ps = Engine.priceStats(p.id);
+        return { p: p, c: c, ps: ps };
+      });
+
+      if (filters.pantrySort === 'name') {
+        items.sort(function (a, b) { return a.p.name.localeCompare(b.p.name, 'hr'); });
+      } else if (filters.pantrySort === 'cat') {
+        items.sort(function (a, b) {
+          return CAT.catName(a.p.cat).localeCompare(CAT.catName(b.p.cat), 'hr') ||
+            a.p.name.localeCompare(b.p.name, 'hr');
+        });
+      } else if (filters.pantrySort === 'spend') {
+        items.sort(function (a, b) { return (b.c.perMonth * (b.ps.avg || 0)) - (a.c.perMonth * (a.ps.avg || 0)); });
+      } else {
+        items.sort(function (a, b) {
+          var x = a.c.daysLeft === null ? 999 : a.c.daysLeft, y = b.c.daysLeft === null ? 999 : b.c.daysLeft;
+          return x - y;
+        });
+      }
+
+      var head = '<div class="card tight">' +
+        '<div class="row"><input class="grow" id="pantry-q" placeholder="Traži proizvod…" value="' + U.esc(filters.pantry) + '" data-input="pantry-q">' +
+        '<button class="btn-primary btn-sm" data-act="new-product">+ Novi</button></div>' +
+        '<div class="row wrap" style="margin-top:9px">' +
+        '<div class="seg">' +
+        seg('urgency', 'Hitnost') + seg('name', 'Naziv') + seg('cat', 'Kategorija') + seg('spend', 'Trošak') +
+        '</div></div></div>';
+
+      if (!items.length) {
+        return head + '<div class="card"><div class="empty small">Još nema proizvoda. Dodaj ih kroz listu ili gumbom “Novi”.</div></div>';
+      }
+
+      var rows = items.map(function (x) {
+        var p = x.p, c = x.c, ps = x.ps;
+        var badge = c.n === 0 ? '<span class="badge">nema povijesti</span>'
+          : c.daysLeft <= 0 ? '<span class="badge out">potrošeno</span>'
+            : c.daysLeft <= Store.state.household.reminderLeadDays ? '<span class="badge soon">' + U.relDays(c.daysLeft) + '</span>'
+              : '<span class="badge ok">' + U.relDays(c.daysLeft) + '</span>';
+        return '<div class="item" data-name="' + U.esc(p.name.toLowerCase()) + '" data-act="open-product" data-id="' + p.id + '" style="cursor:pointer">' +
+          '<div style="font-size:19px;width:26px;text-align:center">' + CAT.catIcon(p.cat) + '</div>' +
+          '<div class="grow">' +
+          '<div class="row between"><span class="name truncate">' + U.esc(p.name) + '</span>' + badge + '</div>' +
+          '<div style="margin:6px 0 4px">' + UI.stockBar(c) + '</div>' +
+          '<div class="tiny muted truncate">zaliha ' + U.qtyFmt(c.stock, p.unit) + ' od ' + U.qtyFmt(c.capacity, p.unit) +
+          ' · troši ' + U.qtyFmt(U.round2(c.perMonth), p.unit) + '/mj · ' + U.money(ps.avg, UI.cur()) + '/' + p.unit +
+          ' · ' + c.n + ' kupovina · ' + c.confidence +
+          '</div></div></div>';
+      }).join('');
+
+      return head + '<div class="card" id="pantry-list">' + rows + '</div>';
+    },
+    mount: function (root) {
+      var q = filters.pantry.toLowerCase();
+      if (q) applyPantryFilter(q);
+      var input = U.el('#pantry-q', root);
+      if (input && document.activeElement !== input && filters.pantryFocus) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+  });
+
+  function seg(id, label) {
+    return '<button data-act="pantry-sort" data-sort="' + id + '" aria-pressed="' +
+      (filters.pantrySort === id) + '">' + label + '</button>';
+  }
+
+  function applyPantryFilter(q) {
+    U.els('#pantry-list .item').forEach(function (row) {
+      row.classList.toggle('hidden', q && row.dataset.name.indexOf(q) < 0);
+    });
+  }
+
+  function productSheet(id) {
+    var p = Store.product(id);
+    if (!p) return;
+    var c = Engine.consumption(id);
+    var ps = Engine.priceStats(id);
+    var hist = Store.purchases(id).slice().reverse().slice(0, 12);
+
+    var body =
+      '<div class="stats" style="margin-bottom:12px">' +
+      stat(U.qtyFmt(c.stock, p.unit), 'zaliha') +
+      stat(c.daysLeft === null ? '—' : Math.max(0, Math.round(c.daysLeft)) + ' d', 'dostaje još') +
+      stat(U.money(ps.avg, UI.cur()), 'prosj. cijena') +
+      '</div>' +
+      '<div class="hint" style="margin-bottom:12px">Potrošnja: <b>' + U.qtyFmt(U.round2(c.perMonth), p.unit) + '/mjesec</b> ' +
+      '(' + U.qtyFmt(U.round2(c.rate * 7), p.unit) + '/tjedan) · jedno pakiranje traje ~' + Math.round(c.packCycle) + ' dana · ' +
+      'pouzdanost procjene: <b>' + c.confidence + '</b> (' + c.intervals + ' razmaka)</div>' +
+      '<div class="grid2">' +
+      '<label class="field"><span>Naziv</span><input id="f-name" value="' + U.esc(p.name) + '"></label>' +
+      '<label class="field"><span>Kategorija</span><select id="f-cat">' +
+      CAT.CATEGORIES.map(function (k) {
+        return '<option value="' + k.id + '"' + (k.id === p.cat ? ' selected' : '') + '>' + k.icon + ' ' + k.name + '</option>';
+      }).join('') + '</select></label>' +
+      '</div><div class="grid3">' +
+      '<label class="field"><span>Jedinica</span><select id="f-unit">' +
+      ['kom', 'pak', 'kg', 'g', 'l', 'ml'].map(function (u) {
+        return '<option' + (u === p.unit ? ' selected' : '') + '>' + u + '</option>';
+      }).join('') + '</select></label>' +
+      '<label class="field"><span>Pakiranje</span><input id="f-pack" inputmode="decimal" value="' + p.pack + '"></label>' +
+      '<label class="field"><span>Kapacitet</span><input id="f-cap" inputmode="decimal" value="' + (p.capacity || '') +
+      '" placeholder="' + U.round2(c.capacity) + '"></label>' +
+      '</div>' +
+      '<label class="row" style="gap:8px;margin:2px 0 12px"><input type="checkbox" id="f-ess" style="width:auto"' +
+      (p.essential ? ' checked' : '') + '><span class="small">Osnovna namirnica — uvijek predloži</span></label>' +
+      '<div class="section-title" style="margin-top:4px">Povijest kupovina</div>' +
+      (hist.length ? '<div>' + hist.map(function (b) {
+        return '<div class="item"><div class="grow small">' + U.fmtDate(b.date) +
+          (b.kind === 'extra' ? ' <span class="badge extra">vanredna</span>' : '') + '</div>' +
+          '<div class="small nowrap">' + U.qtyFmt(b.qty, p.unit) + '</div>' +
+          '<div class="small nowrap right" style="width:78px">' + U.money(b.unitPrice * b.qty, UI.cur()) + '</div></div>';
+      }).join('') + '</div>' : '<div class="small muted">Još nema zabilježenih kupovina.</div>') +
+      '<div class="row" style="margin-top:12px;gap:8px">' +
+      '<button class="btn-sm" data-act="add-purchase" data-id="' + p.id + '">+ Ručno upiši kupovinu</button>' +
+      '<button class="btn-sm btn-danger" data-act="del-product" data-id="' + p.id + '">Obriši proizvod</button>' +
+      '</div>';
+
+    UI.sheet({
+      title: CAT.catIcon(p.cat) + ' ' + p.name,
+      body: body,
+      okText: 'Spremi',
+      cancelText: 'Zatvori',
+      focus: false,
+      onOk: function (sh) {
+        Store.updateProduct(p.id, {
+          name: U.el('#f-name', sh).value.trim() || p.name,
+          cat: U.el('#f-cat', sh).value,
+          unit: U.el('#f-unit', sh).value,
+          pack: +String(U.el('#f-pack', sh).value).replace(',', '.') || p.pack,
+          capacity: +String(U.el('#f-cap', sh).value).replace(',', '.') || 0,
+          essential: U.el('#f-ess', sh).checked
+        });
+        UI.toast('Spremljeno');
+      }
+    });
+  }
+
+  /* ======================================================== IZVJEŠTAJ */
+
+  UI.screen('report', {
+    title: 'Izvještaj',
+    sub: function () { return U.ymLabel(filters.reportYm + '-01'); },
+    render: function () {
+      var months = {};
+      Store.purchases().forEach(function (b) { months[U.ym(b.date)] = 1; });
+      months[U.ym(U.today())] = 1;
+      var keys = Object.keys(months).sort().reverse();
+      if (keys.indexOf(filters.reportYm) < 0) filters.reportYm = keys[0];
+
+      var r = Engine.report(filters.reportYm);
+      var prevKey = prevMonth(filters.reportYm);
+      var prev = Engine.report(prevKey);
+      var delta = prev.total ? Math.round(((r.total - prev.total) / prev.total) * 100) : null;
+      var ser = Engine.series(12);
+      var maxCat = r.categories.length ? r.categories[0].spent : 1;
+
+      var out = [];
+      out.push('<div class="card tight"><label class="row"><span class="small muted nowrap">Mjesec</span>' +
+        '<select class="grow" data-change="report-month">' + keys.map(function (k) {
+          return '<option value="' + k + '"' + (k === filters.reportYm ? ' selected' : '') + '>' + U.ymLabel(k + '-01') + '</option>';
+        }).join('') + '</select></label></div>');
+
+      out.push('<div class="card"><div class="row between" style="margin-bottom:10px">' +
+        '<div><div class="small muted">Ukupno potrošeno</div>' +
+        '<div style="font-size:28px;font-weight:750;letter-spacing:-.8px">' + U.money(r.total, UI.cur()) + '</div></div>' +
+        (delta === null ? '' : '<div class="right"><div class="badge ' + (delta > 0 ? 'out' : 'ok') + '">' +
+          (delta > 0 ? '▲ ' : '▼ ') + Math.abs(delta) + ' %</div>' +
+          '<div class="tiny muted" style="margin-top:4px">vs ' + U.ymLabel(prevKey + '-01') + '</div></div>') +
+        '</div>' +
+        '<div class="stats">' +
+        stat(U.money(r.perPerson, UI.cur()), 'po osobi') +
+        stat(U.money(r.avgTrip, UI.cur()), 'po kupovini') +
+        stat(String(r.trips), 'kupovina') +
+        '</div>' +
+        '<div class="totals" style="margin-top:10px">' +
+        '<div class="total-box"><div class="k">Redovito</div><div class="v">' + U.money(r.regular, UI.cur()) + '</div></div>' +
+        '<div class="total-box"><div class="k">Vanredno</div><div class="v">' + U.money(r.extra, UI.cur()) + '</div></div>' +
+        '</div>' +
+        (r.savings > 1 ? '<div class="hint">Da si sve kupio po najnižoj zabilježenoj cijeni, mjesec bi stajao ' +
+          '<b>' + U.money(r.minTotal, UI.cur()) + '</b> — razlika je <b>' + U.money(r.savings, UI.cur()) + '</b>.</div>' : '') +
+        '</div>');
+
+      out.push('<div class="card"><h2>Kretanje kroz 12 mjeseci</h2>' + UI.barChart(ser) +
+        '<div class="tiny muted row" style="gap:14px;margin-top:6px">' +
+        '<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--brand)"></span> redovito</span>' +
+        '<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--accent)"></span> vanredno</span>' +
+        '<span class="grow right">očekivano/mj: ' + U.money(Engine.forecastMonthly(), UI.cur()) + '</span>' +
+        '</div></div>');
+
+      if (r.categories.length) {
+        out.push('<div class="card"><h2>Po kategorijama</h2>' + r.categories.map(function (c) {
+          return '<div class="catbar"><div class="truncate small">' + c.icon + ' ' + c.name + '</div>' +
+            '<div class="track"><i style="width:' + Math.round((c.spent / maxCat) * 100) + '%"></i></div>' +
+            '<div class="amt">' + U.money(c.spent, UI.cur()) + '</div></div>';
+        }).join('') + '</div>');
+      }
+
+      if (r.top.length) {
+        out.push('<div class="card"><h2>Najveće stavke</h2>' + r.top.slice(0, 12).map(function (t) {
+          return '<div class="item"><div class="grow truncate">' + CAT.catIcon(t.product.cat) + ' ' + U.esc(t.product.name) +
+            '<div class="tiny muted">' + U.qtyFmt(U.round2(t.qty), t.product.unit) + ' · ' + t.times + '× kupljeno</div></div>' +
+            '<div class="right strong nowrap">' + U.money(t.spent, UI.cur()) + '</div></div>';
+        }).join('') + '</div>');
+      }
+
+      if (!r.items) {
+        out.push('<div class="card"><div class="empty small">Za ovaj mjesec nema zabilježenih kupovina.</div></div>');
+      }
+      return out.join('');
+    }
+  });
+
+  function prevMonth(k) {
+    var p = k.split('-');
+    var d = new Date(+p[0], +p[1] - 2, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  /* ========================================================= POSTAVKE */
+
+  UI.screen('settings', {
+    title: 'Postavke',
+    sub: function () { return 'kućanstvo, podsjetnici, podaci'; },
+    render: function () {
+      var h = Store.state.household;
+      var notifState = !('Notification' in window) ? 'nije podržano u ovom pregledniku'
+        : Notification.permission === 'granted' ? (h.notifications ? 'uključeno' : 'dopušteno, isključeno')
+          : Notification.permission === 'denied' ? 'blokirano u pregledniku' : 'nije uključeno';
+
+      return '<div class="card"><h2>Kućanstvo</h2>' +
+        '<label class="field"><span>Naziv</span><input value="' + U.esc(h.name) + '" data-change="hh-name"></label>' +
+        '<div class="grid2">' +
+        '<label class="field"><span>Odraslih</span><input type="number" min="1" max="12" value="' + h.adults + '" data-change="hh-adults"></label>' +
+        '<label class="field"><span>Djece</span><input type="number" min="0" max="12" value="' + h.children + '" data-change="hh-children"></label>' +
+        '</div>' +
+        '<div class="tiny muted">Potrošnja se skalira po ekvivalentu ukućana (dijete = 0,7 odrasle osobe). ' +
+        'Trenutno: <b>' + U.round2(Store.persons()) + '</b>. Promjena broja članova odmah mijenja predložene količine.</div>' +
+        '</div>' +
+
+        '<div class="card"><h2>Prijedlozi i podsjetnici</h2>' +
+        '<div class="grid2">' +
+        '<label class="field"><span>Javi mi X dana ranije</span><input type="number" min="0" max="14" value="' + h.reminderLeadDays + '" data-change="hh-lead"></label>' +
+        '<label class="field"><span>Zaliha pokriva (dana)</span><input type="number" min="0" max="60" value="' + (h.coverDays || '') +
+        '" placeholder="auto: ' + Engine.coverDays() + '" data-change="hh-cover"></label>' +
+        '</div>' +
+        '<div class="tiny muted" style="margin-bottom:10px">Ritam kupovine naučen iz povijesti: svakih <b>' + Engine.tripInterval() + '</b> dana.</div>' +
+        '<div class="row between"><div class="small">Obavijesti u pregledniku<div class="tiny muted">' + notifState + '</div></div>' +
+        '<button class="btn-sm" data-act="toggle-notif">' + (h.notifications ? 'Isključi' : 'Uključi') + '</button></div>' +
+        '</div>' +
+
+        '<div class="card"><h2>Prikaz</h2>' +
+        '<label class="field"><span>Valuta</span><input value="' + U.esc(h.currency) + '" data-change="hh-currency" style="max-width:120px"></label>' +
+        '</div>' +
+
+        '<div class="card"><h2>Podaci</h2>' +
+        '<div class="small muted" style="margin-bottom:10px">Sve ostaje na ovom uređaju (localStorage). Izvezi ako želiš prenijeti na drugi uređaj.</div>' +
+        '<div class="row wrap" style="gap:8px">' +
+        '<button class="btn-sm" data-act="export">Izvezi JSON</button>' +
+        '<button class="btn-sm" data-act="import">Uvezi JSON</button>' +
+        '<button class="btn-sm" data-act="load-demo">Demo podaci</button>' +
+        '<button class="btn-sm btn-danger" data-act="reset">Obriši sve</button>' +
+        '</div><input type="file" id="importfile" accept="application/json" class="hidden"></div>' +
+
+        '<div class="card tight tiny muted">Špajza · offline aplikacija za praćenje potrošnje namirnica. ' +
+        'Podaci se ne šalju nikamo.</div>';
+    }
+  });
+
+  /* ============================================================ AKCIJE */
+
+  A['noop'] = function () {};
+
+  A['open-list'] = function () { UI.go('list'); };
+  A['new-list'] = function () { Store.createList(); UI.toast('Nova lista'); };
+
+  A['chip-add'] = function (t) {
+    var p = Store.product(t.dataset.id);
+    if (!p) return;
+    var c = Engine.consumption(p.id);
+    addToActive(p.id, Engine.suggestedQty(c));
+  };
+
+  A['snooze'] = function (t) {
+    Store.snooze(t.dataset.id, 7);
+    UI.toast('Preskočeno na 7 dana');
+  };
+
+  A['list-kind'] = function (t) {
+    var l = Store.activeList();
+    if (l) Store.update(function () { l.kind = t.dataset.kind; });
+  };
+
+  A['add-named'] = function () {
+    var input = U.el('#addname');
+    var name = (input.value || '').trim();
+    if (!name) { input.focus(); return; }
+    var p = Store.findProductByName(name) || Store.addProduct({ name: name });
+    input.value = '';
+    addToActive(p.id, Engine.suggestedQty(Engine.consumption(p.id)));
+  };
+
+  A['toggle-item'] = function (t) {
+    var l = Store.activeList();
+    var it = l.items.filter(function (i) { return i.productId === t.dataset.id; })[0];
+    Store.updateListItem(l.id, t.dataset.id, { checked: !it.checked });
+  };
+
+  A['qty'] = function (t) {
+    var l = Store.activeList();
+    var p = Store.product(t.dataset.id);
+    var it = l.items.filter(function (i) { return i.productId === p.id; })[0];
+    var step = p.pack || 1;
+    var q = U.round2(it.qty + (+t.dataset.dir) * step);
+    if (q <= 0) { Store.removeFromList(l.id, p.id); return; }
+    Store.updateListItem(l.id, p.id, { qty: q });
+  };
+
+  A['del-item'] = function (t) {
+    var l = Store.activeList();
+    Store.removeFromList(l.id, t.dataset.id);
+  };
+
+  A['item-price'] = function (t) {
+    var l = Store.activeList();
+    var v = String(t.value).replace(',', '.').trim();
+    Store.updateListItem(l.id, t.dataset.id, { unitPrice: v === '' ? null : U.round2(+v) });
+  };
+
+  A['list-name'] = function (t) {
+    var l = Store.activeList();
+    Store.update(function () { l.name = t.value; });
+  };
+  A['list-date'] = function (t) {
+    var l = Store.activeList();
+    Store.update(function () { l.date = t.value || U.today(); });
+  };
+  A['list-store'] = function (t) {
+    var l = Store.activeList();
+    Store.update(function () { l.store = t.value; });
+  };
+
+  A['list-menu'] = function () {
+    var l = Store.activeList();
+    UI.sheet({
+      title: 'Lista',
+      actions: false,
+      body: '<button class="btn-block" data-act="clear-list">Isprazni listu</button>' +
+        '<button class="btn-block btn-danger" style="margin-top:8px" data-act="drop-list" data-id="' + l.id + '">Obriši listu</button>' +
+        '<button class="btn-block btn-ghost" style="margin-top:8px" data-act="sheet-close">Zatvori</button>'
+    });
+  };
+  A['clear-list'] = function () {
+    var l = Store.activeList();
+    Store.update(function () { l.items = []; });
+    UI.close();
+  };
+  A['drop-list'] = function (t) {
+    Store.removeList(t.dataset.id);
+    UI.close();
+  };
+
+  A['complete-list'] = function () {
+    var l = Store.activeList();
+    var b = Engine.basket(l.items.filter(function (i) { return i.checked; }));
+    UI.confirm('Kupovina obavljena?',
+      'Označene stavke bilježe se kao kupljene ' + U.fmtDate(l.date) + ' i ulaze u učenje potrošnje. Procjena: ' +
+      U.money(b.avg, UI.cur()) + '.',
+      'Da, kupljeno',
+      function () {
+        var done = Store.completeList(l.id, l.date);
+        UI.toast('Zabilježeno: ' + U.money(done ? done.total : 0, UI.cur()));
+      });
+  };
+
+  A['repeat-list'] = function (t) {
+    var src = Store.list(t.dataset.id);
+    if (!src) return;
+    var nl = Store.createList({ name: 'Ponovljeno: ' + src.name, kind: 'regular', store: src.store });
+    src.items.forEach(function (i) {
+      var c = Engine.consumption(i.productId);
+      Store.addToList(nl.id, i.productId, c ? Engine.suggestedQty(c) : i.qty);
+    });
+    UI.toast('Lista kopirana s osvježenim količinama');
+    UI.go('list');
+  };
+
+  A['pantry-sort'] = function (t) {
+    filters.pantrySort = t.dataset.sort;
+    UI.render();
+  };
+  A['pantry-q'] = function (t) {
+    filters.pantry = t.value;
+    filters.pantryFocus = true;
+    applyPantryFilter(t.value.toLowerCase());
+  };
+
+  A['open-product'] = function (t) { productSheet(t.dataset.id); };
+
+  A['new-product'] = function () {
+    UI.sheet({
+      title: 'Novi proizvod',
+      body: '<label class="field"><span>Naziv</span><input id="np-name" list="catalog" placeholder="npr. Mlijeko 1 l"></label>' +
+        '<div class="grid2">' +
+        '<label class="field"><span>Kategorija</span><select id="np-cat">' +
+        CAT.CATEGORIES.map(function (k) { return '<option value="' + k.id + '">' + k.icon + ' ' + k.name + '</option>'; }).join('') +
+        '</select></label>' +
+        '<label class="field"><span>Jedinica</span><select id="np-unit">' +
+        ['kom', 'pak', 'kg', 'g', 'l', 'ml'].map(function (u) { return '<option>' + u + '</option>'; }).join('') +
+        '</select></label></div>' +
+        '<div class="grid2">' +
+        '<label class="field"><span>Pakiranje</span><input id="np-pack" inputmode="decimal" value="1"></label>' +
+        '<label class="field"><span>Cijena po jedinici</span><input id="np-price" inputmode="decimal" placeholder="npr. 1,29"></label>' +
+        '</div>' + datalist(),
+      okText: 'Dodaj',
+      onOk: function (sh) {
+        var name = U.el('#np-name', sh).value.trim();
+        if (!name) return true;
+        Store.addProduct({
+          name: name,
+          cat: U.el('#np-cat', sh).value,
+          unit: U.el('#np-unit', sh).value,
+          pack: +String(U.el('#np-pack', sh).value).replace(',', '.') || 1,
+          priceHint: +String(U.el('#np-price', sh).value).replace(',', '.') || 0
+        });
+        UI.toast('Proizvod dodan');
+      }
+    });
+  };
+
+  A['del-product'] = function (t) {
+    var p = Store.product(t.dataset.id);
+    UI.confirm('Obrisati “' + p.name + '”?', 'Briše se i sva povijest kupovina tog proizvoda.', 'Obriši', function () {
+      Store.removeProduct(p.id);
+      UI.toast('Obrisano');
+    });
+  };
+
+  A['add-purchase'] = function (t) {
+    var p = Store.product(t.dataset.id);
+    var ps = Engine.priceStats(p.id);
+    UI.sheet({
+      title: 'Kupovina · ' + p.name,
+      body: '<div class="grid2">' +
+        '<label class="field"><span>Datum</span><input type="date" id="ap-date" value="' + U.today() + '"></label>' +
+        '<label class="field"><span>Količina (' + p.unit + ')</span><input id="ap-qty" inputmode="decimal" value="' + p.pack + '"></label>' +
+        '</div><div class="grid2">' +
+        '<label class="field"><span>Cijena / ' + p.unit + '</span><input id="ap-price" inputmode="decimal" value="' + (ps.avg || '') + '"></label>' +
+        '<label class="field"><span>Vrsta</span><select id="ap-kind"><option value="regular">Redovita</option><option value="extra">Vanredna</option></select></label>' +
+        '</div>',
+      okText: 'Spremi',
+      onOk: function (sh) {
+        Store.addPurchase({
+          productId: p.id,
+          date: U.el('#ap-date', sh).value || U.today(),
+          qty: +String(U.el('#ap-qty', sh).value).replace(',', '.') || p.pack,
+          unitPrice: +String(U.el('#ap-price', sh).value).replace(',', '.') || 0,
+          kind: U.el('#ap-kind', sh).value
+        });
+        UI.toast('Kupovina zabilježena');
+      }
+    });
+  };
+
+  A['report-month'] = function (t) {
+    filters.reportYm = t.value;
+    UI.render();
+  };
+
+  /* postavke */
+  function hh(patch) { Store.update(function (s) { Object.assign(s.household, patch); }); }
+  A['hh-name'] = function (t) { hh({ name: t.value }); };
+  A['hh-adults'] = function (t) { hh({ adults: U.clamp(+t.value || 1, 1, 12) }); };
+  A['hh-children'] = function (t) { hh({ children: U.clamp(+t.value || 0, 0, 12) }); };
+  A['hh-lead'] = function (t) { hh({ reminderLeadDays: U.clamp(+t.value || 0, 0, 14) }); };
+  A['hh-cover'] = function (t) { hh({ coverDays: U.clamp(+t.value || 0, 0, 60) }); };
+  A['hh-currency'] = function (t) { hh({ currency: t.value || '€' }); };
+
+  A['toggle-notif'] = function () {
+    var h = Store.state.household;
+    if (h.notifications) { hh({ notifications: false }); return; }
+    if (!('Notification' in window)) { UI.toast('Preglednik ne podržava obavijesti'); return; }
+    try {
+      Notification.requestPermission().then(function (perm) {
+        if (perm === 'granted') { hh({ notifications: true }); UI.maybeNotify(); UI.toast('Obavijesti uključene'); }
+        else { UI.toast('Dopuštenje nije dano'); UI.render(); }
+      }).catch(function () { UI.toast('Obavijesti nisu dostupne ovdje'); });
+    } catch (e) {
+      UI.toast('Obavijesti nisu dostupne ovdje');
+    }
+  };
+
+  /* Ugrađeni prikaz (npr. u okviru) ne smije preuzimati datoteke — tamo nudimo tekst. */
+  function embedded() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+  }
+
+  function copyFrom(ta) {
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* ide dalje */ }
+    if (ok) { UI.toast('Kopirano'); return; }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(ta.value).then(
+        function () { UI.toast('Kopirano'); },
+        function () { UI.toast('Označi tekst i kopiraj ručno'); }
+      );
+      return;
+    }
+    UI.toast('Označi tekst i kopiraj ručno');
+  }
+
+  A['export'] = function () {
+    var json = Store.exportJSON();
+    if (!embedded()) {
+      var blob = new Blob([json], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'spajza-' + U.today() + '.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      UI.toast('Datoteka preuzeta');
+      return;
+    }
+    UI.sheet({
+      title: 'Izvoz podataka',
+      body: '<div class="small muted" style="margin-bottom:8px">Kopiraj tekst i spremi ga gdje želiš. ' +
+        'Uvozom istog teksta vraćaš sve proizvode, kupovine i postavke.</div>' +
+        '<textarea id="ex-json" readonly rows="8" style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">' +
+        U.esc(json) + '</textarea>',
+      okText: 'Kopiraj',
+      focus: false,
+      onOk: function (sh) { copyFrom(U.el('#ex-json', sh)); return true; }
+    });
+  };
+
+  A['import'] = function () {
+    UI.sheet({
+      title: 'Uvoz podataka',
+      body: '<button class="btn-block" data-act="import-file">Odaberi datoteku…</button>' +
+        '<div class="section-title">ili zalijepi izvezeni JSON</div>' +
+        '<textarea id="imp-json" rows="7" placeholder="{ …" style="font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace"></textarea>',
+      okText: 'Uvezi',
+      focus: false,
+      onOk: function (sh) {
+        var v = U.el('#imp-json', sh).value.trim();
+        if (!v) { UI.toast('Zalijepi podatke ili odaberi datoteku'); return true; }
+        try { Store.importJSON(v); UI.toast('Podaci uvezeni'); }
+        catch (e) { UI.toast('Neispravan JSON'); return true; }
+      }
+    });
+  };
+
+  A['import-file'] = function () {
+    var f = U.el('#importfile');
+    f.onchange = function () {
+      var file = f.files[0];
+      if (!file) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try { Store.importJSON(r.result); UI.close(); UI.toast('Podaci uvezeni'); }
+        catch (e) { UI.toast('Neispravna datoteka'); }
+      };
+      r.readAsText(file);
+    };
+    f.click();
+  };
+
+  A['load-demo'] = function () {
+    UI.confirm('Učitati demo podatke?', 'Postojeći proizvodi, liste i kupovine bit će zamijenjeni s 5 mjeseci primjera.',
+      'Učitaj', function () { Demo.generate(5); UI.toast('Demo podaci učitani'); UI.go('home'); });
+  };
+
+  A['reset'] = function () {
+    UI.confirm('Obrisati sve podatke?', 'Ovo se ne može poništiti.', 'Obriši sve', function () {
+      Store.reset();
+      UI.toast('Obrisano');
+      UI.go('home');
+    });
+  };
+})(window);
+
+/* ==== js/app.js ==== */
+/* Špajza — pokretanje aplikacije i globalno vezanje događaja. */
+(function () {
+  'use strict';
+
+  function delegate(type, attr) {
+    document.addEventListener(type, function (e) {
+      var t = e.target.closest ? e.target.closest('[data-' + attr + ']') : null;
+      if (!t) return;
+      var name = t.dataset[attr];
+      if (UI.actions[name]) UI.actions[name](t, e);
+    });
+  }
+
+  function boot() {
+    Store.load();
+    delegate('change', 'change');
+    delegate('input', 'input');
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var t = e.target;
+      if (t && t.id === 'addname') { e.preventDefault(); UI.actions['add-named'](t, e); }
+      if (t && t.id === 'np-name') {
+        var ok = document.querySelector('[data-act="sheet-ok"]');
+        if (ok) { e.preventDefault(); ok.click(); }
+      }
+    });
+
+    UI.init();
+
+    
+
+    // podsjetnici se provjere i pri povratku u aplikaciju
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { UI.render(); UI.maybeNotify(); }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>

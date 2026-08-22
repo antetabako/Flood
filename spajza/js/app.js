@@ -28,10 +28,12 @@
 
     UI.init();
 
+    /* build:strip-start */
     // PWA: samo kad je posluženo preko http(s), ne s lokalne datoteke
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       navigator.serviceWorker.register('sw.js').catch(function () { /* nije presudno */ });
     }
+    /* build:strip-end */
 
     // podsjetnici se provjere i pri povratku u aplikaciju
     document.addEventListener('visibilitychange', function () {
